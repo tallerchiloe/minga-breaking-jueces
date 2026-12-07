@@ -8,7 +8,7 @@ Uso:  python server.py            (o doble clic en "Iniciar Windows.bat" / "Inic
 
 Solo usa la libreria estandar de Python 3.8+. No necesita instalar nada.
 """
-import json, os, random, socket, sys, threading, time, webbrowser, argparse
+import json, os, random, socket, subprocess, sys, threading, time, webbrowser, argparse
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 
@@ -39,7 +39,7 @@ def load(reset=False):
         try:
             with open(DATA, encoding="utf-8") as f:
                 d = json.load(f)
-            for k in ("ev", "votes", "photos", "pins"):
+            for k in ("ev", "votes", "photos", "pins", "shortcut"):
                 if k in d:
                     state[k] = d[k]
         except Exception as e:
@@ -60,7 +60,7 @@ def load(reset=False):
 def save():
     tmp = DATA + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
-        json.dump({k: state[k] for k in ("ev", "votes", "photos", "pins")}, f, ensure_ascii=False)
+        json.dump({k: state.get(k) for k in ("ev", "votes", "photos", "pins", "shortcut")}, f, ensure_ascii=False)
     os.replace(tmp, DATA)
 
 
@@ -95,6 +95,9 @@ class H(BaseHTTPRequestHandler):
 
     def log_message(self, *a):
         pass
+
+    def is_local(self):
+        return self.client_address[0] in ("127.0.0.1", "::1")
 
     def send_json(self, obj, code=200):
         b = json.dumps(obj, ensure_ascii=False).encode("utf-8")
@@ -132,7 +135,11 @@ class H(BaseHTTPRequestHandler):
             with lock:
                 return self.send_json({"pv": state["pv"], "photos": state["photos"]})
         if u.path == "/api/info":
-            return self.send_json({"ips": local_ips(), "port": self.server.server_address[1]})
+            out = {"ips": local_ips(), "port": self.server.server_address[1]}
+            if self.is_local():
+                out["local"] = True
+                out["pins"] = state["pins"]
+            return self.send_json(out)
         path = "/index.html" if u.path in ("", "/") else u.path
         full = os.path.normpath(os.path.join(PUBLIC, path.lstrip("/")))
         if not full.startswith(PUBLIC) or not os.path.isfile(full):
@@ -204,6 +211,13 @@ class H(BaseHTTPRequestHandler):
                 bump(photos=True)
                 return self.send_json({"ok": True})
 
+        if u.path == "/api/shutdown":
+            if not (is_admin and self.is_local()):
+                return self.send_json({"error": "Solo desde el computador servidor"}, 403)
+            self.send_json({"ok": True})
+            threading.Thread(target=self.server.shutdown, daemon=True).start()
+            return
+
         if u.path == "/api/clear-votes":
             if not is_admin:
                 return self.send_json({"error": "PIN de organizador incorrecto"}, 403)
@@ -215,11 +229,52 @@ class H(BaseHTTPRequestHandler):
         self.send_json({"error": "no encontrado"}, 404)
 
 
+def open_app(url):
+    """Abre la app en su propia ventana (sin pestañas ni barra de direcciones)."""
+    if os.name == "nt":
+        pf = [os.environ.get(k, "") for k in ("ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA")]
+        cands = []
+        for base in pf:
+            if base:
+                cands.append(os.path.join(base, "Microsoft", "Edge", "Application", "msedge.exe"))
+                cands.append(os.path.join(base, "Google", "Chrome", "Application", "chrome.exe"))
+        for exe in cands:
+            if os.path.isfile(exe):
+                try:
+                    subprocess.Popen([exe, "--app=" + url, "--new-window"])
+                    return
+                except Exception:
+                    pass
+    webbrowser.open(url)
+
+
+def make_shortcut():
+    """En Windows crea (una vez) el acceso directo 'La Minga Breaking' en el escritorio."""
+    if os.name != "nt":
+        return
+    target = os.path.join(BASE, "Iniciar Windows.bat")
+    icon = os.path.join(BASE, "public", "logo.ico")
+    q = lambda s: s.replace("'", "''")
+    ps = ("$d=[Environment]::GetFolderPath('Desktop');$p=Join-Path $d 'La Minga Breaking.lnk';"
+          "$s=(New-Object -ComObject WScript.Shell).CreateShortcut($p);"
+          "$s.TargetPath='%s';$s.WorkingDirectory='%s';$s.IconLocation='%s';"
+          "$s.WindowStyle=7;$s.Description='La Minga Breaking - Jueces en vivo';$s.Save()"
+          % (q(target), q(BASE), q(icon)))
+    try:
+        subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
+                       timeout=20, capture_output=True,
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        print("  Acceso directo 'La Minga Breaking' listo en el escritorio.")
+    except Exception as e:
+        print("  Aviso: no se pudo crear el acceso directo (%s)" % e)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--puerto", type=int, default=8080)
     ap.add_argument("--borrar", action="store_true", help="empieza un evento nuevo")
     ap.add_argument("--sin-navegador", action="store_true")
+    ap.add_argument("--acceso-directo", action="store_true", help="vuelve a crear el acceso directo del escritorio")
     a = ap.parse_args()
     load(reset=a.borrar)
 
@@ -256,16 +311,21 @@ def main():
         print("  No se detectó una red wifi. Conecta este computador a la")
         print("  red del evento (o activa su hotspot) y reinicia el programa.")
     print()
-    print("  Deja esta ventana abierta durante todo el evento.")
-    print("  Para cerrar: Ctrl + C")
+    if a.acceso_directo or not state.get("shortcut"):
+        make_shortcut()
+        state["shortcut"] = True
+        save()
+    print("  Esta ventana puede quedar minimizada. Si la cierras, la app se apaga.")
+    print("  Para cerrar: boton 'Apagar app' en la Mesa de control, o Ctrl + C")
     print(line, flush=True)
 
     if not a.sin_navegador:
-        threading.Timer(1.0, lambda: webbrowser.open("http://localhost:%d/#admin" % port)).start()
+        threading.Timer(1.0, lambda: open_app("http://localhost:%d/#admin" % port)).start()
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
-        print("\nServidor detenido. Los datos quedaron guardados en data.json")
+        pass
+    print("\nApp apagada. Los datos quedaron guardados en data.json")
 
 
 if __name__ == "__main__":

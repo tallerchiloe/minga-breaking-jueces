@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jueces Breaking en vivo</title>
+<title>La Minga Breaking</title>
+<link rel="icon" href="logo.ico">
 <style>
 @font-face{font-family:Anton;src:url(fonts/Anton-Regular.ttf) format('truetype');font-display:swap}
 @font-face{font-family:'DM Sans';src:url(fonts/DMSans.ttf) format('truetype');font-weight:100 1000;font-display:swap}
@@ -188,7 +189,7 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DEF={title:'La Minga Breaking',judges:3,allowTie:false,battles:[],current:null,phase:'wait',key:''};
-let kArm=false,revKey='',revDone=false,revTimer=null,photos={},photoV=0,upT=null,jLl=false,seenP={},ev=norm({}),votes={},online=false,ver=0,pv=0,info=null,ready=false,lastScreenSig='',delArm=null;
+let appOff=false,kArm=false,revKey='',revDone=false,revTimer=null,photos={},photoV=0,upT=null,jLl=false,seenP={},ev=norm({}),votes={},online=false,ver=0,pv=0,info=null,ready=false,lastScreenSig='',delArm=null;
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let judgeName=store.get('bk-judge')||'';
 
@@ -236,6 +237,7 @@ function route(){
   lastScreenSig='';render();
 }
 function render(){
+  if(appOff)return;
   $('#h-title').textContent=ev.title;
   const h=location.hash.slice(1);
   if(h==='pantalla')renderScreen();else if(h==='juez')renderJudge();else if(h==='admin')renderAdmin();
@@ -314,7 +316,7 @@ function renderAdmin(){
     return;
   }
   if(!el.querySelector('#a-dyn')){
-    el.innerHTML=`<img class="jlogo" src="logo.png" alt="La Minga Breaking"><div class="bar" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><h1>Mesa de control</h1><div class="links"><a href="#pantalla">Abrir pantalla</a><a href="#juez">Vista juez</a><a href="#">Menú</a></div></div>
+    el.innerHTML=`<img class="jlogo" src="logo.png" alt="La Minga Breaking"><div class="bar" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><h1>Mesa de control</h1><div class="links"><a href="#pantalla" id="opscr">Abrir pantalla</a><a href="#juez">Vista juez</a><a href="#">Menú</a></div></div>
     <div id="a-note"></div>
     <div class="card" id="a-conn" style="margin-top:14px"></div>
     <div class="grid2"><div id="a-dyn"></div>
@@ -339,7 +341,7 @@ function renderAdmin(){
   $('#a-note').innerHTML=!ready?'<div class="note">Conectando…</div>':!online?'<div class="note">Sin conexión con el servidor. Revisa que el programa siga abierto en el computador servidor.</div>':'';
   const host=location.hostname==='localhost'||location.hostname==='127.0.0.1';const port=location.port?':'+location.port:'';
   const urls=host?(info&&info.ips||[]).map(ip=>'http://'+ip+port+'/#juez'):[location.origin+'/#juez'];
-  $('#a-conn').innerHTML=`<h2 style="font-size:20px;margin-bottom:6px">Conexión de los jueces</h2><p class="small" style="margin:0 0 8px">Los celulares deben estar en la <b>misma wifi</b> que este computador. Abren:</p>${urls.length?urls.map(u=>`<div class="big" style="font-size:clamp(20px,3vw,30px);word-break:break-all">${esc(u)}</div>`).join(''):'<p class="small"><b>No se detectó una red.</b> Conecta este computador a la wifi del evento o activa su hotspot, y vuelve a abrir el programa.</p>'}<p class="small" style="margin:8px 0 0">El PIN de jueces aparece en la ventana del programa.</p>`;
+  $('#a-conn').innerHTML=`<h2 style="font-size:20px;margin-bottom:6px">Conexión de los jueces</h2><p class="small" style="margin:0 0 8px">Los celulares deben estar en la <b>misma wifi</b> que este computador. Abren:</p>${urls.length?urls.map(u=>`<div class="big" style="font-size:clamp(20px,3vw,30px);word-break:break-all">${esc(u)}</div>`).join(''):'<p class="small"><b>No se detectó una red.</b> Conecta este computador a la wifi del evento o activa su hotspot, y vuelve a abrir el programa.</p>'}${info&&info.pins?`<p style="margin:8px 0 0">PIN de jueces: <b class="big" style="font-size:26px">${esc(info.pins.juez)}</b></p><button type="button" id="shut" style="margin-top:12px">Apagar app</button>`:'<p class="small" style="margin:8px 0 0">El PIN de jueces aparece en la ventana del programa.</p>'}`;
   const b=curB(),vs=curVotes(),t=tally(vs);
   const ph=[['wait','Preparando'],['vote','Votando'],['reveal','Revelado']].map(([k,l])=>`<span class="${ev.phase===k?'on':''}">${l}</span>`).join('');
   const now=b?`<div class="card now"><p class="muted small" style="margin:0">En pantalla · ${esc(b.round)}</p>
@@ -442,9 +444,16 @@ async function savePhoto(id,side,file){
 /* ---------- datos en vivo ---------- */
 route();
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-fetch('/api/info').then(r=>r.json()).then(j=>{info=j;render()}).catch(()=>{});
+fetch('/api/info').then(r=>r.json()).then(j=>{info=j;if(j.pins&&adminPin!==j.pins.admin){adminPin=j.pins.admin;store.set('bk-apin',adminPin);$('#v-admin').innerHTML=''}render()}).catch(()=>{});
+document.addEventListener('click',e=>{
+  if(e.target.closest('#opscr')){e.preventDefault();const w=window.open(location.origin+'/#pantalla','pantalla','popup,width=1280,height=720');if(!w)location.hash='pantalla';return}
+  const s=e.target.closest('#shut');if(!s)return;
+  if(s.dataset.arm!=='1'){s.dataset.arm='1';s.textContent='¿Apagar? Los jueces y la pantalla se desconectan. Toca otra vez';setTimeout(()=>{if(s.isConnected){s.dataset.arm='';s.textContent='Apagar app'}},4000);return}
+  api('/api/shutdown',{pin:adminPin}).then(()=>{appOff=true;document.body.innerHTML='<div class="wrap" style="text-align:center;padding-top:20vh;position:relative;z-index:1"><h1>App apagada</h1><p>Los datos quedaron guardados. Ya puedes cerrar esta ventana.</p></div>';try{window.close()}catch(_){}}).catch(e=>toast(e.message||'No se pudo apagar'));
+});
 (async function poll(){
   for(;;){
+    if(appOff)return;
     try{
       const r=await fetch('/api/state?v='+ver,{cache:'no-store'});
       if(!r.ok)throw new Error(r.status);
