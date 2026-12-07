@@ -1,0 +1,272 @@
+#!/usr/bin/env python3
+"""
+La Minga Breaking - servidor local de jueces (funciona sin internet).
+
+Uso:  python server.py            (o doble clic en "Iniciar Windows.bat" / "Iniciar Mac.command")
+      python server.py --puerto 9000
+      python server.py --borrar   (empieza un evento nuevo, borra batallas, votos y fotos)
+
+Solo usa la libreria estandar de Python 3.8+. No necesita instalar nada.
+"""
+import json, os, random, socket, sys, threading, time, webbrowser, argparse
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+from urllib.parse import urlparse, parse_qs
+
+# PINs: dejalos vacios para que se generen solos (quedan guardados en data.json).
+# Si quieres uno fijo, escribelo aqui, por ejemplo ADMIN_PIN = "2026".
+ADMIN_PIN = ""
+JUEZ_PIN = ""
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+PUBLIC = os.path.join(BASE, "public")
+DATA = os.path.join(BASE, "data.json")
+MAX_BODY = 3 * 1024 * 1024
+TYPES = {".html": "text/html; charset=utf-8", ".png": "image/png", ".ttf": "font/ttf",
+         ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
+         ".ico": "image/x-icon", ".txt": "text/plain; charset=utf-8"}
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
+lock = threading.Condition()
+state = {"v": 1, "pv": 1, "ev": None, "votes": {}, "photos": {}, "pins": {}}
+
+
+def load(reset=False):
+    if not reset and os.path.exists(DATA):
+        try:
+            with open(DATA, encoding="utf-8") as f:
+                d = json.load(f)
+            for k in ("ev", "votes", "photos", "pins"):
+                if k in d:
+                    state[k] = d[k]
+        except Exception as e:
+            print("Aviso: no se pudo leer data.json (%s). Se parte de cero." % e)
+    pins = state.get("pins") or {}
+    if ADMIN_PIN:
+        pins["admin"] = ADMIN_PIN
+    if JUEZ_PIN:
+        pins["juez"] = JUEZ_PIN
+    pins.setdefault("admin", "%04d" % random.randint(0, 9999))
+    pins.setdefault("juez", "%04d" % random.randint(0, 9999))
+    if pins["juez"] == pins["admin"]:
+        pins["juez"] = "%04d" % ((int(pins["admin"]) + 1) % 10000)
+    state["pins"] = pins
+    save()
+
+
+def save():
+    tmp = DATA + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump({k: state[k] for k in ("ev", "votes", "photos", "pins")}, f, ensure_ascii=False)
+    os.replace(tmp, DATA)
+
+
+def bump(photos=False):
+    state["v"] += 1
+    if photos:
+        state["pv"] += 1
+    save()
+    lock.notify_all()
+
+
+def local_ips():
+    ips = set()
+    for target in ("10.255.255.255", "192.168.255.255", "8.8.8.8"):
+        try:
+            s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            s.connect((target, 1))
+            ips.add(s.getsockname()[0])
+            s.close()
+        except Exception:
+            pass
+    try:
+        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+            ips.add(info[4][0])
+    except Exception:
+        pass
+    return sorted(ip for ip in ips if not ip.startswith("127.") and not ip.startswith("169.254."))
+
+
+class H(BaseHTTPRequestHandler):
+    server_version = "MingaJueces/1.0"
+
+    def log_message(self, *a):
+        pass
+
+    def send_json(self, obj, code=200):
+        b = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(b)))
+        self.end_headers()
+        self.wfile.write(b)
+
+    def body(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        if n <= 0 or n > MAX_BODY:
+            return None
+        try:
+            return json.loads(self.rfile.read(n).decode("utf-8"))
+        except Exception:
+            return None
+
+    def do_GET(self):
+        u = urlparse(self.path)
+        if u.path == "/api/state":
+            q = parse_qs(u.query)
+            try:
+                since = int(q.get("v", ["0"])[0])
+            except ValueError:
+                since = 0
+            with lock:
+                end = time.time() + 25
+                while state["v"] <= since and time.time() < end:
+                    lock.wait(end - time.time())
+                out = {"v": state["v"], "pv": state["pv"], "ev": state["ev"], "votes": state["votes"]}
+            return self.send_json(out)
+        if u.path == "/api/photos":
+            with lock:
+                return self.send_json({"pv": state["pv"], "photos": state["photos"]})
+        if u.path == "/api/info":
+            return self.send_json({"ips": local_ips(), "port": self.server.server_address[1]})
+        path = "/index.html" if u.path in ("", "/") else u.path
+        full = os.path.normpath(os.path.join(PUBLIC, path.lstrip("/")))
+        if not full.startswith(PUBLIC) or not os.path.isfile(full):
+            self.send_response(404)
+            self.end_headers()
+            return
+        with open(full, "rb") as f:
+            data = f.read()
+        self.send_response(200)
+        self.send_header("Content-Type", TYPES.get(os.path.splitext(full)[1].lower(), "application/octet-stream"))
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-cache")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_POST(self):
+        u = urlparse(self.path)
+        d = self.body()
+        if not isinstance(d, dict):
+            return self.send_json({"error": "datos inválidos"}, 400)
+        pin = str(d.get("pin", ""))
+        pins = state["pins"]
+        is_admin = pin == pins["admin"]
+        is_juez = is_admin or pin == pins["juez"]
+
+        if u.path == "/api/login":
+            role = d.get("role")
+            ok = is_admin if role == "admin" else is_juez
+            return self.send_json({"ok": ok}, 200 if ok else 403)
+
+        if u.path == "/api/ev":
+            if not is_admin:
+                return self.send_json({"error": "PIN de organizador incorrecto"}, 403)
+            if not isinstance(d.get("ev"), dict):
+                return self.send_json({"error": "datos inválidos"}, 400)
+            with lock:
+                state["ev"] = d["ev"]
+                bump()
+                return self.send_json({"ok": True, "v": state["v"]})
+
+        if u.path == "/api/vote":
+            if not is_juez:
+                return self.send_json({"error": "PIN de juez incorrecto"}, 403)
+            vid, vote = str(d.get("id", ""))[:64], d.get("vote")
+            if not vid or not isinstance(vote, dict) or vote.get("pick") not in ("a", "b", "t"):
+                return self.send_json({"error": "voto inválido"}, 400)
+            clean = {"name": str(vote.get("name", ""))[:40], "key": str(vote.get("key", ""))[:80],
+                     "pick": vote["pick"], "t": int(time.time() * 1000)}
+            with lock:
+                ev = state["ev"] or {}
+                if ev.get("phase") != "vote" or clean["key"] != ev.get("key"):
+                    return self.send_json({"error": "La votación no está abierta"}, 409)
+                state["votes"][vid] = clean
+                bump()
+                return self.send_json({"ok": True})
+
+        if u.path == "/api/photo":
+            if not is_admin:
+                return self.send_json({"error": "PIN de organizador incorrecto"}, 403)
+            pid, obj = str(d.get("id", ""))[:80], d.get("obj")
+            if not pid:
+                return self.send_json({"error": "datos inválidos"}, 400)
+            with lock:
+                if obj is None:
+                    state["photos"].pop(pid, None)
+                elif isinstance(obj, dict):
+                    state["photos"][pid] = {k: v for k, v in obj.items()
+                                            if k in ("a", "b") and isinstance(v, str) and v.startswith("data:image/")}
+                bump(photos=True)
+                return self.send_json({"ok": True})
+
+        if u.path == "/api/clear-votes":
+            if not is_admin:
+                return self.send_json({"error": "PIN de organizador incorrecto"}, 403)
+            with lock:
+                state["votes"] = {}
+                bump()
+                return self.send_json({"ok": True})
+
+        self.send_json({"error": "no encontrado"}, 404)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--puerto", type=int, default=8080)
+    ap.add_argument("--borrar", action="store_true", help="empieza un evento nuevo")
+    ap.add_argument("--sin-navegador", action="store_true")
+    a = ap.parse_args()
+    load(reset=a.borrar)
+
+    srv = None
+    for port in range(a.puerto, a.puerto + 20):
+        try:
+            srv = ThreadingHTTPServer(("0.0.0.0", port), H)
+            break
+        except OSError:
+            continue
+    if not srv:
+        print("No se encontró un puerto libre.")
+        sys.exit(1)
+    srv.daemon_threads = True
+    port = srv.server_address[1]
+    ips = local_ips()
+
+    line = "=" * 58
+    print(line)
+    print("  LA MINGA BREAKING  -  Jueces en vivo (sin internet)")
+    print(line)
+    print("  PIN organizador:  %s" % state["pins"]["admin"])
+    print("  PIN jueces:       %s" % state["pins"]["juez"])
+    print()
+    print("  En este computador:")
+    print("    Organizador:  http://localhost:%d/#admin" % port)
+    print("    Pantalla:     http://localhost:%d/#pantalla" % port)
+    print()
+    if ips:
+        print("  Celulares de los jueces (conectados a la misma wifi):")
+        for ip in ips:
+            print("    http://%s:%d/#juez" % (ip, port))
+    else:
+        print("  No se detectó una red wifi. Conecta este computador a la")
+        print("  red del evento (o activa su hotspot) y reinicia el programa.")
+    print()
+    print("  Deja esta ventana abierta durante todo el evento.")
+    print("  Para cerrar: Ctrl + C")
+    print(line, flush=True)
+
+    if not a.sin_navegador:
+        threading.Timer(1.0, lambda: webbrowser.open("http://localhost:%d/#admin" % port)).start()
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        print("\nServidor detenido. Los datos quedaron guardados en data.json")
+
+
+if __name__ == "__main__":
+    main()
