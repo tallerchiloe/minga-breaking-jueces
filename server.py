@@ -31,7 +31,7 @@ except Exception:
     pass
 
 lock = threading.Condition()
-state = {"v": 1, "pv": 1, "ev": None, "votes": {}, "photos": {}, "pins": {}}
+state = {"v": 1, "pv": 1, "bv": 1, "ev": None, "votes": {}, "photos": {}, "pins": {}, "brand": {}}
 
 
 def load(reset=False):
@@ -39,7 +39,7 @@ def load(reset=False):
         try:
             with open(DATA, encoding="utf-8") as f:
                 d = json.load(f)
-            for k in ("ev", "votes", "photos", "pins", "shortcut"):
+            for k in ("ev", "votes", "photos", "pins", "shortcut", "brand"):
                 if k in d:
                     state[k] = d[k]
         except Exception as e:
@@ -60,14 +60,16 @@ def load(reset=False):
 def save():
     tmp = DATA + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
-        json.dump({k: state.get(k) for k in ("ev", "votes", "photos", "pins", "shortcut")}, f, ensure_ascii=False)
+        json.dump({k: state.get(k) for k in ("ev", "votes", "photos", "pins", "shortcut", "brand")}, f, ensure_ascii=False)
     os.replace(tmp, DATA)
 
 
-def bump(photos=False):
+def bump(photos=False, brand=False):
     state["v"] += 1
     if photos:
         state["pv"] += 1
+    if brand:
+        state["bv"] += 1
     save()
     lock.notify_all()
 
@@ -129,11 +131,14 @@ class H(BaseHTTPRequestHandler):
                 end = time.time() + 25
                 while state["v"] <= since and time.time() < end:
                     lock.wait(end - time.time())
-                out = {"v": state["v"], "pv": state["pv"], "ev": state["ev"], "votes": state["votes"]}
+                out = {"v": state["v"], "pv": state["pv"], "bv": state["bv"], "ev": state["ev"], "votes": state["votes"]}
             return self.send_json(out)
         if u.path == "/api/photos":
             with lock:
                 return self.send_json({"pv": state["pv"], "photos": state["photos"]})
+        if u.path == "/api/brand":
+            with lock:
+                return self.send_json({"bv": state["bv"], "brand": state.get("brand") or {}})
         if u.path == "/api/info":
             out = {"ips": local_ips(), "port": self.server.server_address[1]}
             if self.is_local():
@@ -209,6 +214,32 @@ class H(BaseHTTPRequestHandler):
                     state["photos"][pid] = {k: v for k, v in obj.items()
                                             if k in ("a", "b") and isinstance(v, str) and v.startswith("data:image/")}
                 bump(photos=True)
+                return self.send_json({"ok": True})
+
+        if u.path == "/api/brand":
+            if not is_admin:
+                return self.send_json({"error": "PIN de organizador incorrecto"}, 403)
+            b = d.get("brand")
+            if not isinstance(b, dict):
+                return self.send_json({"error": "datos inválidos"}, 400)
+            clean = {}
+            for k in ("bg", "ink", "red", "blue"):
+                v = str(b.get(k, ""))
+                if len(v) == 7 and v.startswith("#"):
+                    clean[k] = v
+            for k, n in (("na", 14), ("nb", 14), ("words", 200)):
+                if isinstance(b.get(k), str):
+                    clean[k] = b[k][:n]
+            try:
+                clean["gop"] = max(0, min(60, float(b.get("gop", 20))))
+            except (TypeError, ValueError):
+                pass
+            logo = b.get("logo")
+            if isinstance(logo, str) and logo.startswith("data:image/"):
+                clean["logo"] = logo
+            with lock:
+                state["brand"] = clean
+                bump(brand=True)
                 return self.send_json({"ok": True})
 
         if u.path == "/api/shutdown":

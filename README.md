@@ -41,6 +41,17 @@ Desde ahí, usa solo el ícono **La Minga Breaking** del escritorio.
 
 Las fotos de los competidores se suben en la lista de batallas (los círculos de cada batalla).
 
+## Personalizar para otro evento
+
+En la Mesa de control, la tarjeta **Personalización** permite cambiar, sin tocar código:
+
+- **Logo** del evento (PNG con fondo transparente se ve mejor).
+- **Colores**: fondo, texto, esquina 1 (izquierda) y esquina 2 (derecha).
+- **Nombres de las esquinas** (por ejemplo "Rojo" y "Azul").
+- **Palabras del fondo** tipo graffiti, separadas por coma, y su intensidad. Si se deja vacío, no hay fondo.
+
+Los cambios se ven al instante en la Mesa de control; al tocar **Guardar personalización** llegan a la pantalla y a los jueces. **Volver a La Minga** restaura el diseño original. El nombre del evento se cambia en la tarjeta **Evento**.
+
 ## Opciones
 
 - `python server.py --borrar`: empieza un evento nuevo. Borra batallas, votos y fotos. Los PIN se mantienen.
