@@ -166,6 +166,9 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 .phase span.on{background:var(--ink);color:var(--bg);font-weight:700}
 .cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.cols input[type=color]{padding:2px;height:44px;cursor:pointer}input[type=range]{padding:0;min-height:32px;accent-color:var(--ink)}
 @media(max-width:600px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tabs{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap;border-bottom:2px solid var(--line);padding-bottom:8px}.tabs button{background:transparent;border-radius:999px}.tabs button.on{background:var(--ink);color:var(--bg)}
+#v-admin section{display:none}#v-admin[data-tab=control] section[data-t=control],#v-admin[data-tab=llaves] section[data-t=llaves],#v-admin[data-tab=ajustes] section[data-t=ajustes]{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chip{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 4px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:600}.chip .ci{width:36px;height:36px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:rgba(0,0,0,.15);font-family:Anton,sans-serif;flex:none}.chip small{font-weight:400;opacity:.75}.chip.out{opacity:.5}.chip.out span{text-decoration:line-through}
 .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .go{background:var(--ink);color:var(--bg)}.rv{background:var(--red);color:#fff}
 .jl{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
@@ -193,6 +196,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const DEF={title:'La Minga Breaking',judges:3,allowTie:false,battles:[],current:null,phase:'wait',key:''};
 const BDEF={bg:'#1dc4b6',ink:'#08201e',red:'#e3221c',blue:'#1d44d8',na:'Rojo',nb:'Azul',words:'PAZ, UNIÓN, AMOR, MUCHA DIVERSIÓN',gop:20,logo:''};
 let BR={...BDEF},bv=0,brandDirty=false;
+let aTab=null;
 let appOff=false,kArm=false,revKey='',revDone=false,revTimer=null,photos={},photoV=0,upT=null,jLl=false,seenP={},ev=norm({}),votes={},online=false,ver=0,pv=0,info=null,ready=false,lastScreenSig='',delArm=null;
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let judgeName=store.get('bk-judge')||'';
@@ -200,10 +204,13 @@ let judgeName=store.get('bk-judge')||'';
 function norm(d){
   d=d&&typeof d==='object'?d:{};
   const b=Array.isArray(d.battles)?d.battles.filter(x=>x&&typeof x==='object').map(x=>({id:String(x.id||''),round:String(x.round||''),a:String(x.a||''),b:String(x.b||''),winner:['a','b','t'].includes(x.winner)?x.winner:null,score:String(x.score||''),r:Number.isInteger(x.r)?x.r:null,m:Number.isInteger(x.m)?x.m:null,g:String(x.g||'')})):[];
-  return {title:String(d.title||DEF.title),judges:Math.min(9,Math.max(1,+d.judges||3)),allowTie:!!d.allowTie,battles:b,current:d.current?String(d.current):null,phase:['wait','vote','reveal'].includes(d.phase)?d.phase:'wait',key:String(d.key||''),bk:!!d.bk,adv:d.adv&&typeof d.adv==='object'?{id:String(d.adv.id||''),s:d.adv.s==='b'?'b':'a',name:String(d.adv.name||''),round:String(d.adv.round||'')}:null};
+  return {title:String(d.title||DEF.title),judges:Math.min(9,Math.max(1,+d.judges||3)),allowTie:!!d.allowTie,battles:b,current:d.current?String(d.current):null,phase:['wait','vote','reveal'].includes(d.phase)?d.phase:'wait',key:String(d.key||''),bk:!!d.bk,roster:Array.isArray(d.roster)?[...new Set(d.roster.map(s=>String(s).trim().slice(0,40)).filter(Boolean))].slice(0,128):[],adv:d.adv&&typeof d.adv==='object'?{id:String(d.adv.id||''),s:d.adv.s==='b'?'b':'a',name:String(d.adv.name||''),round:String(d.adv.round||'')}:null};
 }
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
-const pic=(id,s)=>{const v=photos[id]&&photos[id][s];return typeof v==='string'&&v.startsWith('data:image/')?v:''};
+const okImg=v=>typeof v==='string'&&v.startsWith('data:image/');
+const cid=n=>{let x=7;for(const c of String(n).trim().toLowerCase())x=(x*31+c.codePointAt(0))>>>0;return 'p-'+x.toString(36)};
+const cpic=n=>{const p=n&&photos[cid(n)];return p&&okImg(p.a)?p.a:''};
+const pic=(id,s)=>{const v=photos[id]&&photos[id][s];if(okImg(v))return v;const b=ev.battles.find(x=>x.id===id);return b?cpic(b[s]):''};
 const phH=(id,s,name,cls)=>{const u=pic(id,s);return u?`<img class="${cls}" src="${esc(u)}" alt="">`:`<span class="${cls}">${esc((name||'?').trim().charAt(0).toUpperCase())}</span>`};
 const HEX=/^#[0-9a-fA-F]{6}$/;
 function normBrand(d){d=d&&typeof d==='object'?d:{};const o={...BDEF};
@@ -338,6 +345,26 @@ function renderJudge(){
   el.innerHTML=`<img class="jlogo" src="logo.png" alt="La Minga Breaking"><div class="bar"><button id="jll" class="jbk">&larr; Llaves</button><span class="muted small" style="text-align:center">Juez: <b style="color:var(--ink)">${esc(judgeName)}</b></span><button id="jout" class="small">Cambiar nombre</button></div>${ready&&!online?'<div class="note">Sin conexión con el servidor. Revisa que estés conectado a la wifi del evento.</div>':''}${body}`;
 }
 
+function standing(){const st={};const S=n=>st[n]||(st[n]={w:0,l:0,p:0});
+  ev.battles.forEach(x=>{if(!x.a||!x.b)return;if(!x.winner){S(x.a).p++;S(x.b).p++}else if(x.winner!=='t'){S(x[x.winner]).w++;S(x[x.winner==='a'?'b':'a']).l++}});return st}
+function renderManual(){
+  const el=$('#v-admin');if(!el.querySelector('#rchips'))return;
+  if(!$('#rf').contains(document.activeElement))$('#rn').value=ev.roster.join('\n');
+  const st=standing(),info2=n=>st[n]||{w:0,l:0,p:0};
+  $('#rchips').innerHTML=ev.roster.map(n=>{const s=info2(n),u=cpic(n);return `<button type="button" class="chip${s.l?' out':''}" data-cp="${esc(n)}" title="Subir foto de ${esc(n)}">${u?`<img class="ci" src="${esc(u)}" alt="">`:`<span class="ci">${esc(n.charAt(0).toUpperCase())}</span>`}<span>${esc(n)}</span><small>${s.l?'eliminado':s.p?'batalla pendiente':s.w?s.w+' ganada'+(s.w>1?'s':''):'en competencia'}</small></button>`}).join('')||'<p class="small muted" style="margin:0">Todavía no hay competidores.</p>';
+  const all=$('#call').checked,pool=ev.roster.filter(n=>all||!info2(n).l);
+  for(const id of ['ca','cb']){const sel=$('#'+id);if(sel===document.activeElement)continue;const v=sel.value;
+    sel.innerHTML='<option value="">Elegir…</option>'+pool.map(n=>`<option value="${esc(n)}">${esc(n)}${info2(n).p?' (tiene batalla pendiente)':''}</option>`).join('');
+    if(pool.includes(v))sel.value=v}
+  const rounds=[...new Set(ev.battles.map(x=>x.round).filter(Boolean).concat(['Ronda 1','Ronda 2','Octavos de final','Cuartos de final','Semifinal','Final','Exhibición']))];
+  $('#rlist').innerHTML=rounds.map(r=>`<option value="${esc(r)}">`).join('');
+  const bk=$('#mkbk');if(bk)bk.innerHTML=ev.battles.length?bracketHTML():'<p class="small muted">Las batallas que armes aparecen aquí.</p>';
+  const mb=$('#mkbtn');if(mb)mb.textContent=ev.bk?'Volver a la batalla en pantalla':'Mostrar llaves en pantalla';
+}
+function addBattle(round,a,b){const id='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  const nb={id,round,a,b,winner:null,score:''};const p={battles:[...ev.battles,nb]};
+  if(!ev.current||!curB()){p.current=id;p.phase='wait';p.key=newKey(id)}
+  saveEv(p);return id}
 function renderAdmin(){
   const el=$('#v-admin');
   if(!adminPin){
@@ -348,6 +375,8 @@ function renderAdmin(){
   if(!el.querySelector('#a-dyn')){
     el.innerHTML=`<img class="jlogo" src="logo.png" alt="La Minga Breaking"><div class="bar" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><h1>Mesa de control</h1><div class="links"><a href="#pantalla" id="opscr">Abrir pantalla</a><a href="#juez">Vista juez</a><a href="#">Menú</a></div></div>
     <div id="a-note"></div>
+    <nav class="tabs" role="tablist"><button type="button" data-tab="control">Batalla en vivo</button><button type="button" data-tab="llaves">Llaves a mano</button><button type="button" data-tab="ajustes">Ajustes</button></nav>
+    <section data-t="control">
     <div class="card" id="a-conn" style="margin-top:14px"></div>
     <div class="grid2"><div id="a-dyn"></div>
     <div style="display:grid;gap:18px;align-content:start">
@@ -356,10 +385,35 @@ function renderAdmin(){
         <div class="row" style="margin-top:10px"><label>Esquina 1 (izquierda)<input id="aa" placeholder="Bboy Kairo" maxlength="40" required></label><label>Esquina 2 (derecha)<input id="ab" placeholder="Bgirl Nina" maxlength="40" required></label></div>
         <div class="row" style="margin-top:10px"><label>Foto esquina 1 (opcional)<input id="fa" type="file" accept="image/*"></label><label>Foto esquina 2 (opcional)<input id="fb" type="file" accept="image/*"></label></div>
         <button class="go" style="margin-top:12px;width:100%">Agregar batalla</button></form>
+    </div></div>
+    </section>
+    <section data-t="llaves">
+    <div class="grid2">
+    <div style="display:grid;gap:18px;align-content:start">
+      <form class="card" id="rf"><h2>1. Competidores</h2>
+        <p class="small" style="margin:0 0 8px">Anota a todos los que van a competir. Después tocas un nombre para subir su foto.</p>
+        <label>Uno por línea<textarea id="rn" rows="6" placeholder="Bboy Kairo&#10;Bgirl Nina&#10;Bboy Zeta"></textarea></label>
+        <button class="go" style="margin-top:10px;width:100%">Guardar competidores</button>
+        <div id="rchips" class="chips"></div></form>
+      <form class="card" id="cf"><h2>2. Armar batalla (face to face)</h2>
+        <p class="small" style="margin:0 0 8px">Elige quién reta a quién. Se agrega a las llaves en la ronda que escribas.</p>
+        <label>Ronda<input id="cr" list="rlist" maxlength="40" placeholder="Ronda 1" autocomplete="off"></label><datalist id="rlist"></datalist>
+        <div class="row" style="margin-top:10px"><label>Retador · esquina 1<select id="ca"></select></label><label>Retado · esquina 2<select id="cb"></select></label></div>
+        <label class="chk"><input type="checkbox" id="call">Mostrar también a los eliminados</label>
+        <button class="go" style="margin-top:6px;width:100%">Agregar a las llaves</button></form>
+    </div>
+    <div style="display:grid;gap:18px;align-content:start">
+      <div class="card"><h2>Así van las llaves</h2><div class="bk bkj" id="mkbk"></div>
+        <button type="button" data-a="bk" style="width:100%;margin-top:10px" id="mkbtn">Mostrar llaves en pantalla</button></div>
       <form class="card" id="kf"><h2>Generar llaves</h2>
         <label>Competidores, uno por línea (en orden de siembra)<textarea id="kn" rows="7" placeholder="Bboy Kairo&#10;Bgirl Nina&#10;Bboy Zeta&#10;Bgirl Mora"></textarea></label>
         <p class="muted small" style="margin:6px 0 0">Con 4, 8, 16 o 32 queda completo. Si faltan, se agregan pases directos. El ganador de cada batalla avanza solo a la siguiente ronda.</p>
         <button class="go" id="kbtn" style="margin-top:12px;width:100%">Generar llaves</button></form>
+    </div></div>
+    </section>
+    <section data-t="ajustes">
+    <div class="grid2">
+    <div style="display:grid;gap:18px;align-content:start">
       <form class="card" id="bf"><h2>Personalización</h2>
         <p class="small" style="margin:0 0 10px">Cambia la imagen de la app para cada evento. Se ve al instante; toca Guardar para que llegue a la pantalla y a los jueces.</p>
         <div class="row" style="align-items:center"><div id="blogo" style="width:72px;height:72px;border-radius:12px;background:var(--soft);display:grid;place-items:center;overflow:hidden"></div>
@@ -375,18 +429,24 @@ function renderAdmin(){
         <label style="margin-top:10px">Intensidad del fondo<input type="range" id="bo" min="0" max="60" step="2"></label>
         <div class="row" style="margin-top:12px"><button class="go" id="bsave" style="flex:1 1 160px">Guardar personalización</button><button type="button" id="breset" style="flex:1 1 160px">Volver a La Minga</button></div>
       </form>
+    </div>
+    <div style="display:grid;gap:18px;align-content:start">
       <form class="card" id="sf"><h2>Evento</h2>
         <label>Nombre del evento<input id="st" maxlength="60"></label>
         <div class="row" style="margin-top:10px"><label>Cantidad de jueces<select id="sj">${[1,2,3,4,5,6,7,8,9].map(n=>`<option>${n}</option>`).join('')}</select></label>
         <label class="chk" style="flex:1 1 160px"><input type="checkbox" id="sx">Permitir empate</label></div>
         <button style="margin-top:12px;width:100%">Guardar evento</button></form>
-    </div></div>`;
+    </div></div>
+    </section>`;
   }
   if(document.activeElement?.closest?.('#sf')==null){$('#st').value=ev.title;$('#sj').value=String(ev.judges);$('#sx').checked=ev.allowTie}
   $('#a-note').innerHTML=!ready?'<div class="note">Conectando…</div>':!online?'<div class="note">Sin conexión con el servidor. Revisa que el programa siga abierto en el computador servidor.</div>':'';
   const host=location.hostname==='localhost'||location.hostname==='127.0.0.1';const port=location.port?':'+location.port:'';
   const urls=host?(info&&info.ips||[]).map(ip=>'http://'+ip+port+'/#juez'):[location.origin+'/#juez'];
   $('#a-conn').innerHTML=`<h2 style="font-size:20px;margin-bottom:6px">Conexión de los jueces</h2><p class="small" style="margin:0 0 8px">Los celulares deben estar en la <b>misma wifi</b> que este computador. Abren:</p>${urls.length?urls.map(u=>`<div class="big" style="font-size:clamp(20px,3vw,30px);word-break:break-all">${esc(u)}</div>`).join(''):'<p class="small"><b>No se detectó una red.</b> Conecta este computador a la wifi del evento o activa su hotspot, y vuelve a abrir el programa.</p>'}${info&&info.pins?`<p style="margin:8px 0 0">PIN de jueces: <b class="big" style="font-size:26px">${esc(info.pins.juez)}</b></p><button type="button" id="shut" style="margin-top:12px">Apagar app</button>`:'<p class="small" style="margin:8px 0 0">El PIN de jueces aparece en la ventana del programa.</p>'}`;
+  if(!aTab)aTab=store.get('bk-tab')||'control';
+  el.dataset.tab=aTab;el.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===aTab));
+  renderManual();
   const b=curB(),vs=curVotes(),t=tally(vs);
   const ph=[['wait','Preparando'],['vote','Votando'],['reveal','Revelado']].map(([k,l])=>`<span class="${ev.phase===k?'on':''}">${l}</span>`).join('');
   const now=b?`<div class="card now"><p class="muted small" style="margin:0">En pantalla · ${esc(b.round)}</p>
@@ -463,6 +523,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(t.id==='blrm'){BR={...BR,logo:''};brandDirty=true;applyBrand()}
   if(t.id==='breset'){BR={...BDEF};brandDirty=false;applyBrand();fillBrandForm();saveBrand()}
 });
+document.addEventListener('click',e=>{
+  const tb=e.target.closest('button[data-tab]');if(tb){aTab=tb.dataset.tab;store.set('bk-tab',aTab);render();scrollTo(0,0);return}
+  const cp=e.target.closest('[data-cp]');if(cp){upT=[cid(cp.dataset.cp),'a'];const f=$('#upf');f.value='';f.click()}
+});
+document.addEventListener('change',e=>{if(e.target.id==='call')renderManual()});
 document.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target;
   if(f.id==='jf'){const n=$('#jn').value.trim(),pin=$('#jp').value.trim();if(!n||!pin)return;
@@ -476,7 +541,12 @@ document.addEventListener('submit',e=>{
     if(names.length<2){toast('Escribe al menos 2 competidores');return}
     if(ev.battles.length&&!kArm){kArm=true;$('#kbtn').textContent='Reemplaza las batallas actuales. Toca otra vez';setTimeout(()=>{kArm=false;const k=$('#kbtn');if(k)k.textContent='Generar llaves'},4000);return}
     kArm=false;$('#kbtn').textContent='Generar llaves';const bs=genBracket(names);const first=bs.find(x=>!x.winner&&x.a&&x.b);
-    saveEv({battles:bs,current:first?first.id:null,phase:'wait',key:first?newKey(first.id):'',bk:true,adv:null});toast('Llaves generadas');return}
+    saveEv({battles:bs,current:first?first.id:null,phase:'wait',key:first?newKey(first.id):'',bk:true,adv:null,roster:[...new Set([...ev.roster,...names])]});toast('Llaves generadas');return}
+  if(f.id==='rf'){const names=[...new Set($('#rn').value.split('\n').map(s=>s.trim()).filter(Boolean))];saveEv({roster:names});document.activeElement?.blur?.();toast(names.length+' competidores guardados');return}
+  if(f.id==='cf'){const a=$('#ca').value,b=$('#cb').value,r=$('#cr').value.trim()||'Ronda 1';
+    if(!a||!b){toast('Elige al retador y al retado');return}
+    if(a===b){toast('Elige dos competidores distintos');return}
+    addBattle(r,a,b);$('#ca').value='';$('#cb').value='';toast(a+' vs '+b+' agregada');return}
   if(f.id==='bf'){BR=readBrandForm();saveBrand();return}
   if(f.id==='sf'){saveEv({title:$('#st').value.trim()||DEF.title,judges:+$('#sj').value,allowTie:$('#sx').checked});document.activeElement?.blur?.();toast('Evento guardado')}
 });

@@ -41,9 +41,19 @@ Desde ahí, usa solo el ícono **La Minga Breaking** del escritorio.
 
 Las fotos de los competidores se suben en la lista de batallas (los círculos de cada batalla).
 
+## Llaves a mano (face to face)
+
+Para batallas donde cada competidor reta a otro, usa la pestaña **Llaves a mano** de la Mesa de control:
+
+1. **Competidores:** anótalos uno por línea y toca **Guardar competidores**. Toca el nombre de cada uno para subir su foto; se usa en todas sus batallas.
+2. **Armar batalla:** escribe la ronda, elige al **retador** (esquina 1) y al **retado** (esquina 2) y toca **Agregar a las llaves**. La lista oculta a los eliminados (se pueden mostrar con la casilla).
+3. A la derecha se ve cómo van las llaves; el botón **Mostrar llaves en pantalla** las lleva al proyector.
+
+Las batallas se juegan igual que siempre desde la pestaña **Batalla en vivo**.
+
 ## Personalizar para otro evento
 
-En la Mesa de control, la tarjeta **Personalización** permite cambiar, sin tocar código:
+En la Mesa de control, pestaña **Ajustes**, la tarjeta **Personalización** permite cambiar, sin tocar código:
 
 - **Logo** del evento (PNG con fondo transparente se ve mejor).
 - **Colores**: fondo, texto, esquina 1 (izquierda) y esquina 2 (derecha).
