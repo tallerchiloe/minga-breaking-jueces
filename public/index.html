@@ -137,6 +137,15 @@ body>section{position:relative;z-index:1}
 .pick .pa .jph.sil{color:var(--redt);--qc:#fff}.pick .pb .jph.sil{color:var(--bluet);--qc:#fff}.pick .sel .jph.sil{color:#fff;--qc:rgba(0,0,0,.35)}
 .bi.sil{color:#a3acb1;--qc:#fff}.s.w .bi.sil{color:#fff;--qc:#111}
 .ci.sil{color:var(--ink);--qc:var(--bg)}
+.grip{display:none}
+#v-screen.editing [data-blk]{position:relative;outline:2px dashed rgba(255,255,255,.85);outline-offset:4px;border-radius:6px}
+#v-screen.editing .grip{display:grid;place-items:center;position:absolute;left:-14px;top:-14px;width:32px;height:32px;border-radius:50%;background:#111;color:#fff;font:16px/1 system-ui;cursor:grab;z-index:5;touch-action:none;box-shadow:0 2px 8px rgba(0,0,0,.4);text-decoration:none;letter-spacing:0;text-transform:none}
+#v-screen.editing .win{pointer-events:auto}
+#v-screen.editing [data-tx]{outline:1px dotted currentColor;outline-offset:2px;cursor:text;min-width:1ch;display:inline-block}
+#v-screen.editing [data-tx]:focus{outline:2px solid #fff36b;background:rgba(0,0,0,.25)}
+.edbar{position:fixed;bottom:56px;left:50%;transform:translateX(-50%);z-index:20;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;background:#111;color:#fff;padding:8px 10px 8px 16px;border-radius:999px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:94vw}
+.edbar button{min-height:36px;padding:6px 14px;background:#fff;color:#111;border-radius:999px}.edbar span{opacity:.8}
+.fs.ed{right:auto;left:70px}
 @media(max-width:600px){.side{margin:1vh 1vw;border-radius:16px;padding:3vw}.vsx{padding:0}}
 </style>
 <section id="v-screen" hidden></section>
@@ -204,7 +213,7 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DEF={title:'La Minga Breaking',judges:3,allowTie:false,battles:[],current:null,phase:'wait',key:''};
-const BDEF={bg:'#1dc4b6',ink:'#08201e',red:'#e3221c',blue:'#1d44d8',na:'Rojo',nb:'Azul',words:'PAZ, UNIÓN, AMOR, MUCHA DIVERSIÓN',gop:20,logo:''};
+const BDEF={bg:'#1dc4b6',ink:'#08201e',red:'#e3221c',blue:'#1d44d8',na:'Rojo',nb:'Azul',words:'PAZ, UNIÓN, AMOR, MUCHA DIVERSIÓN',gop:20,logo:'',tx:{},pos:{}};
 let BR={...BDEF},bv=0,brandDirty=false;
 let aTab=null;
 let appOff=false,kArm=false,revKey='',revDone=false,revTimer=null,photos={},photoV=0,upT=null,jLl=false,seenP={},ev=norm({}),votes={},online=false,ver=0,pv=0,info=null,ready=false,lastScreenSig='',delArm=null;
@@ -230,7 +239,10 @@ function normBrand(d){d=d&&typeof d==='object'?d:{};const o={...BDEF};
   for(const k of ['na','nb'])if(typeof d[k]==='string'&&d[k].trim())o[k]=d[k].trim().slice(0,14);
   if(typeof d.words==='string')o.words=d.words.slice(0,200);
   if(Number.isFinite(+d.gop))o.gop=Math.max(0,Math.min(60,+d.gop));
-  o.logo=typeof d.logo==='string'&&d.logo.startsWith('data:image/')?d.logo:'';return o}
+  o.logo=typeof d.logo==='string'&&d.logo.startsWith('data:image/')?d.logo:'';
+  o.tx={};if(d.tx&&typeof d.tx==='object')for(const [k,v] of Object.entries(d.tx).slice(0,60))if(/^[a-zA-Z0-9]{1,20}$/.test(k)&&typeof v==='string'&&v.trim())o.tx[k]=v.trim().slice(0,80);
+  o.pos={};if(d.pos&&typeof d.pos==='object')for(const [k,v] of Object.entries(d.pos).slice(0,60))if(/^[a-zA-Z0-9]{1,20}$/.test(k)&&v&&Number.isFinite(+v.x)&&Number.isFinite(+v.y))o.pos[k]={x:Math.max(-100,Math.min(100,+v.x)),y:Math.max(-100,Math.min(100,+v.y))};
+  return o}
 function applyBrand(){
   const r=document.documentElement.style;for(const k of ['bg','ink','red','blue'])r.setProperty('--'+k,BR[k]);
   const ws=BR.words.split(',').map(s=>s.trim()).filter(Boolean),gf=$('#gf');
@@ -292,43 +304,54 @@ function render(){
   applyBrand();if(h==='admin')fillBrandForm();
 }
 
+let scrEdit=false;
+const T=(k,d)=>esc(BR.tx&&BR.tx[k]?BR.tx[k]:d);
+const X=(k,d)=>{const v=k==='@title'?ev.title:(BR.tx&&BR.tx[k]?BR.tx[k]:d);return scrEdit?`<span data-tx="${k}" data-def="${esc(d)}" contenteditable="plaintext-only" spellcheck="false">${esc(v)}</span>`:`<span>${esc(v)}</span>`};
+const G=k=>scrEdit?`<span class="grip" data-g="${k}" title="Arrastra para mover">✥</span>`:'';
+function applyPos(){const sc=$('#v-screen');if(!sc)return;sc.classList.toggle('editing',scrEdit);
+  sc.querySelectorAll('[data-blk]').forEach(el=>{const p=BR.pos&&BR.pos[el.dataset.blk];el.style.translate=p?`${p.x}vw ${p.y}vh`:''})}
+let posT=null;function savePosSoon(){clearTimeout(posT);posT=setTimeout(saveBrand,600)}
 function renderScreen(){
   const b=curB(),vs=curVotes();
-  const sig=JSON.stringify([ready,ev.title,b,ev.phase,ev.key,ev.judges,vs.map(([k,v])=>[k,v.name,v.pick]),ev.battles.map(x=>x.winner),photoV,BR.na,BR.nb]);
+  const sig=JSON.stringify([ready,ev.title,b,ev.phase,ev.key,ev.judges,vs.map(([k,v])=>[k,v.name,v.pick]),ev.battles.map(x=>x.winner),photoV,BR.na,BR.nb,BR.tx,scrEdit,!!adminPin]);
   if(ev.phase==='reveal'){if(revKey!==ev.key){revKey=ev.key;revDone=false;clearTimeout(revTimer);revTimer=setTimeout(()=>{revDone=true;renderScreen()},6000)}}else{revKey='';revDone=false;clearTimeout(revTimer)}
   const showBk=ev.battles.length>0&&(ev.bk||(ev.phase==='reveal'&&revDone)||!b);
-  if(JSON.stringify([sig,showBk])===lastScreenSig)return;lastScreenSig=JSON.stringify([sig,showBk]);
-  const ctl='<button class="fs" id="fsb">Pantalla completa</button><a class="back" href="#">Menú</a>';
+  const ae=document.activeElement;if(scrEdit&&ae&&ae.closest&&ae.closest('#v-screen [data-tx]'))return;
+  if(JSON.stringify([sig,showBk])===lastScreenSig){applyPos();return}lastScreenSig=JSON.stringify([sig,showBk]);
+  const ctl=`<button class="fs" id="fsb">Pantalla completa</button><a class="back" href="#">Menú</a>${adminPin?`<button class="fs ed" id="scedit">${scrEdit?'Terminar edición':'Editar pantalla'}</button>`:''}`
+    +(scrEdit?`<div class="edbar"><b>Modo edición</b><span>Arrastra con ✥ para mover · toca un texto para cambiarlo</span><button id="screset">Restablecer todo</button><button id="scdone">Listo</button></div>`:'');
+  const top=(right,rk,rdef)=>`<div class="sc-top"><span class="ev" data-blk="title">${G('title')}${X('@title',ev.title)}</span><span class="lgw" data-blk="logo">${G('logo')}<img class="lg" src="logo.png" alt="Logo del evento"></span><span class="rd" data-blk="round">${G('round')}${right!=null?esc(right):X(rk,rdef)}</span></div>`;
   if(showBk){
-    const ad=ev.adv&&ev.adv.name?(ev.adv.id?`Avanza <b>${esc(ev.adv.name)}</b> a ${esc(ev.adv.round)}`:`Campeón: <b>${esc(ev.adv.name)}</b>`):'';
-    $('#v-screen').innerHTML=`<div class="sc-top"><span class="ev">${esc(ev.title)}</span><img class="lg" src="logo.png" alt="La Minga Breaking"><span class="rd">Llaves</span></div><div class="bk">${bracketHTML()}</div><div class="sc-bot"><div class="status">${ad||'&nbsp;'}</div></div>${ctl}`;
-    return;
+    const ad=ev.adv&&ev.adv.name?(ev.adv.id?`${X('adv','Avanza')} <b>${esc(ev.adv.name)}</b> ${X('advto','a')} ${esc(ev.adv.round)}`:`${X('champ','Campeón')}: <b>${esc(ev.adv.name)}</b>`):'&nbsp;';
+    $('#v-screen').innerHTML=top(null,'bklabel','Llaves')+`<div class="bk" data-blk="bk">${G('bk')}${bracketHTML()}</div><div class="sc-bot"><div class="status" data-blk="status">${G('status')}${ad}</div></div>${ctl}`;
+    applyPos();return;
   }
   if(!b){
     const done=ev.battles.filter(x=>x.winner);
-    $('#v-screen').innerHTML=`<div class="sc-top"></div><div class="sc-idle"><div><img class="bl" src="logo.png" alt="La Minga Breaking"><h1 style="font-size:clamp(28px,5vw,80px)">${ready?'Prepárense':'Cargando…'}</h1>${done.length?`<ul class="res">${done.slice(-6).map(x=>`<li><span>${esc(x.round)}</span><span>${x.winner==='t'?'Empate':esc(x.winner==='a'?x.a:x.b)} <span class="muted">${esc(x.score)}</span></span></li>`).join('')}</ul>`:''}</div></div><div></div>${ctl}`;
-    return;
+    $('#v-screen').innerHTML=`<div class="sc-top"></div><div class="sc-idle"><div><span class="lgw" data-blk="idlelogo" style="display:block">${G('idlelogo')}<img class="bl" src="logo.png" alt="Logo del evento"></span><h1 data-blk="ready" style="font-size:clamp(28px,5vw,80px)">${G('ready')}${ready?X('ready','Prepárense'):'Cargando…'}</h1>${done.length?`<ul class="res" data-blk="results">${G('results')}${done.slice(-6).map(x=>`<li><span>${esc(x.round)}</span><span>${x.winner==='t'?X('tie2','Empate'):esc(x.winner==='a'?x.a:x.b)} <span class="muted">${esc(x.score)}</span></span></li>`).join('')}</ul>`:''}</div></div><div></div>${ctl}`;
+    applyPos();return;
   }
   const rev=ev.phase==='reveal',t=tally(vs),n=Math.max(ev.judges,vs.length);
   const cards=Array.from({length:n},(_,i)=>{
     const v=vs[i]&&vs[i][1];
-    if(!v)return `<div class="jc" style="--i:${i}"><span class="jp">·</span><span class="jn">Juez ${i+1}</span></div>`;
-    const lab=v.pick==='a'?esc(BR.na.toUpperCase()):v.pick==='b'?esc(BR.nb.toUpperCase()):'EMPATE',k=vs[i][0],nw=seenP[k]!==v.pick?' nw':'';
+    if(!v)return `<div class="jc" style="--i:${i}"><span class="jp">·</span><span class="jn">${T('judge','Juez')} ${i+1}</span></div>`;
+    const lab=v.pick==='a'?esc(BR.na.toUpperCase()):v.pick==='b'?esc(BR.nb.toUpperCase()):T('tieup','EMPATE'),k=vs[i][0],nw=seenP[k]!==v.pick?' nw':'';
     return `<div class="jc p${v.pick}${nw}" style="--i:${i}"><span class="jp">${lab}</span><span class="jn">${esc(v.name)}</span></div>`;
   }).join('');
   seenP=Object.fromEntries(vs.map(([k,v])=>[k,v.pick]));
-  const st=ev.phase==='vote'?`<div class="status live">En vivo · ${esc(BR.na)} ${t.a} – ${t.b} ${esc(BR.nb)}${t.t?' · '+t.t+' empate':''} · ${vs.length}/${ev.judges} jueces</div>`:rev?`<div class="status">Resultado · ${t.a} – ${t.b}${t.t?' · '+t.t+' empate':''}</div>`:'<div class="status muted">Batalla en curso</div>';
+  const st=ev.phase==='vote'?`<div class="status live" data-blk="status">${G('status')}${X('live','En vivo')} · ${esc(BR.na)} ${t.a} – ${t.b} ${esc(BR.nb)}${t.t?' · '+t.t+' '+T('tie2','empate'):''} · ${vs.length}/${ev.judges} ${X('judges','jueces')}</div>`
+    :rev?`<div class="status" data-blk="status">${G('status')}${X('result','Resultado')} · ${t.a} – ${t.b}${t.t?' · '+t.t+' '+T('tie2','empate'):''}</div>`
+    :`<div class="status muted" data-blk="status">${G('status')}${X('running','Batalla en curso')}</div>`;
   const wn=t.w==='a'?b.a:t.w==='b'?b.b:'';
-  const delay='.15s';
-  $('#v-screen').innerHTML=`
-  <div class="sc-top"><span class="ev">${esc(ev.title)}</span><img class="lg" src="logo.png" alt="La Minga Breaking"><span class="rd">${esc(b.round)}</span></div>
+  $('#v-screen').innerHTML=top(b.round)+`
   <div class="sc-mid">
-    <div class="side r ${rev&&t.w==='b'?'lose':''}"><div>${phH(b.id,'a',b.a,'ph')}<div class="cn">Esquina ${esc(BR.na.toLowerCase())}</div><div class="nm">${esc(b.a)}</div></div></div>
-    <div class="vsx">VS</div>
-    <div class="side b ${rev&&t.w==='a'?'lose':''}"><div>${phH(b.id,'b',b.b,'ph')}<div class="cn">Esquina ${esc(BR.nb.toLowerCase())}</div><div class="nm">${esc(b.b)}</div></div></div>
-    ${rev?`<div class="win"><div style="--d:${delay}">${wn?'Gana '+esc(wn):'Empate · Extensión'}</div></div>`:''}
+    <div class="side r ${rev&&t.w==='b'?'lose':''}" data-blk="sideA">${G('sideA')}<div>${phH(b.id,'a',b.a,'ph')}<div class="cn">${X('cornerA','Esquina '+BR.na.toLowerCase())}</div><div class="nm">${esc(b.a)}</div></div></div>
+    <div class="vsx" data-blk="vs">${G('vs')}${X('vs','VS')}</div>
+    <div class="side b ${rev&&t.w==='a'?'lose':''}" data-blk="sideB">${G('sideB')}<div>${phH(b.id,'b',b.b,'ph')}<div class="cn">${X('cornerB','Esquina '+BR.nb.toLowerCase())}</div><div class="nm">${esc(b.b)}</div></div></div>
+    ${rev?`<div class="win" data-blk="win">${G('win')}<div style="--d:.15s">${wn?X('wins','Gana')+' '+esc(wn):X('tie','Empate · Extensión')}</div></div>`:''}
   </div>
-  <div class="sc-bot">${st}<div class="lights">${cards}</div></div>${ctl}`;
+  <div class="sc-bot">${st}<div class="lights" data-blk="lights">${G('lights')}${cards}</div></div>${ctl}`;
+  applyPos();
 }
 
 function renderJudge(){
@@ -563,6 +586,24 @@ document.addEventListener('submit',e=>{
   if(f.id==='sf'){saveEv({title:$('#st').value.trim()||DEF.title,judges:+$('#sj').value,allowTie:$('#sx').checked});document.activeElement?.blur?.();toast('Evento guardado')}
 });
 window.addEventListener('hashchange',route);
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.id==='scedit'||t.id==='scdone'){scrEdit=!scrEdit&&t.id==='scedit';if(t.id==='scdone')scrEdit=false;lastScreenSig='';renderScreen();if(!scrEdit)toast('Diseño de pantalla guardado')}
+  if(t.id==='screset'){if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='¿Seguro? Toca otra vez';setTimeout(()=>{if(t.isConnected){t.dataset.arm='';t.textContent='Restablecer todo'}},3000);return}
+    BR={...BR,tx:{},pos:{}};saveBrand();lastScreenSig='';renderScreen()}
+});
+let drag=null;
+document.addEventListener('pointerdown',e=>{const g=e.target.closest('#v-screen .grip');if(!g||!scrEdit)return;e.preventDefault();
+  const k=g.dataset.g,p=(BR.pos&&BR.pos[k])||{x:0,y:0};drag={k,sx:e.clientX,sy:e.clientY,x:p.x,y:p.y,el:g.closest('[data-blk]')};g.setPointerCapture(e.pointerId)});
+document.addEventListener('pointermove',e=>{if(!drag)return;
+  const x=Math.round((drag.x+(e.clientX-drag.sx)/innerWidth*100)*10)/10,y=Math.round((drag.y+(e.clientY-drag.sy)/innerHeight*100)*10)/10;
+  BR={...BR,pos:{...BR.pos,[drag.k]:{x,y}}};drag.el.style.translate=`${x}vw ${y}vh`});
+document.addEventListener('pointerup',()=>{if(drag){drag=null;savePosSoon()}});
+document.addEventListener('keydown',e=>{const s=e.target.closest&&e.target.closest('#v-screen [data-tx]');if(s&&e.key==='Enter'){e.preventDefault();s.blur()}if(s&&e.key==='Escape'){s.textContent=s.dataset.def;s.blur()}});
+document.addEventListener('focusout',e=>{const s=e.target.closest&&e.target.closest('#v-screen [data-tx]');if(!s)return;
+  const k=s.dataset.tx,v=s.textContent.replace(/\s+/g,' ').trim();
+  if(k==='@title'){if(v&&v!==ev.title)saveEv({title:v.slice(0,60)});else lastScreenSig='';}
+  else{const tx={...BR.tx};if(!v||v===s.dataset.def)delete tx[k];else tx[k]=v.slice(0,80);BR={...BR,tx};saveBrand()}
+  setTimeout(renderScreen,0)});
 $('#upf').addEventListener('change',e=>{const f=e.target.files[0];if(f&&upT)savePhoto(upT[0],upT[1],f);upT=null});
 async function shrink(file){
   const url=URL.createObjectURL(file);

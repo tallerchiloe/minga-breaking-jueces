@@ -64,6 +64,15 @@ En la Mesa de control, pestaña **Ajustes**, la tarjeta **Personalización** per
 
 Los cambios se ven al instante en la Mesa de control; al tocar **Guardar personalización** llegan a la pantalla y a los jueces. **Volver a La Minga** restaura el diseño original. El nombre del evento se cambia en la tarjeta **Evento**.
 
+## Editar la pantalla (textos y posiciones)
+
+En la ventana de la **Pantalla**, en el computador servidor, toca **Editar pantalla** (abajo a la izquierda):
+
+- **Mover:** arrastra cualquier bloque desde su círculo **✥** (título, logo, ronda, tarjetas de cada esquina, VS, marcador, luces de los jueces, cartel del ganador, llaves).
+- **Cambiar textos:** toca cualquier texto con borde punteado y escríbelo de nuevo; **Enter** para guardar, **Esc** para volver al original. El logo no es editable (se cambia en Ajustes).
+- **Restablecer todo:** vuelve a los textos y posiciones originales.
+- **Listo:** sale del modo edición. Todo queda guardado y se ve igual en cualquier otra pantalla conectada.
+
 ## Opciones
 
 - `python server.py --borrar`: empieza un evento nuevo. Borra batallas, votos y fotos. Los PIN se mantienen.

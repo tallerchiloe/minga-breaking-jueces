@@ -234,6 +234,20 @@ class H(BaseHTTPRequestHandler):
                 clean["gop"] = max(0, min(60, float(b.get("gop", 20))))
             except (TypeError, ValueError):
                 pass
+            import re as _re
+            tx, pos = b.get("tx"), b.get("pos")
+            if isinstance(tx, dict):
+                clean["tx"] = {k: v.strip()[:80] for k, v in list(tx.items())[:60]
+                               if isinstance(k, str) and _re.fullmatch(r"[A-Za-z0-9]{1,20}", k) and isinstance(v, str) and v.strip()}
+            if isinstance(pos, dict):
+                cp = {}
+                for k, v in list(pos.items())[:60]:
+                    if isinstance(k, str) and _re.fullmatch(r"[A-Za-z0-9]{1,20}", k) and isinstance(v, dict):
+                        try:
+                            cp[k] = {"x": max(-100.0, min(100.0, float(v.get("x", 0)))), "y": max(-100.0, min(100.0, float(v.get("y", 0))))}
+                        except (TypeError, ValueError):
+                            pass
+                clean["pos"] = cp
             logo = b.get("logo")
             if isinstance(logo, str) and logo.startswith("data:image/"):
                 clean["logo"] = logo
