@@ -51,6 +51,8 @@ Para batallas donde cada competidor reta a otro, usa la pestaña **Llaves a mano
 
 Las batallas se juegan igual que siempre desde la pestaña **Batalla en vivo**.
 
+**Fotos con contorno:** sube cada foto como **PNG con el fondo quitado** (solo la persona, del pecho hacia arriba). La app la muestra recortada con un borde blanco. Para quitar el fondo: en iPhone, mantén el dedo sobre la persona en la foto y elige *Copiar* o *Compartir*; en Samsung, *Extraer objeto*; o usa Canva o remove.bg. Mientras no tenga foto, cada competidor aparece con una silueta con signo de interrogación.
+
 ## Personalizar para otro evento
 
 En la Mesa de control, pestaña **Ajustes**, la tarjeta **Personalización** permite cambiar, sin tocar código:

@@ -127,6 +127,16 @@ body>section{position:relative;z-index:1}
 .champ .cw{text-align:center}.champ .ph{width:min(22vh,14vw)}
 .cn2{font-family:Anton,sans-serif;font-size:clamp(22px,3vw,52px);line-height:1}
 .bkj{padding:0;margin-top:14px;min-height:60vh;padding-bottom:8px}.bkj .bcol{min-width:170px}.bkj .champ .ph{width:110px}
+.ph.cut,.jph.cut,.bi.cut,.ci.cut{border-radius:0;border:0;background:none;box-shadow:none;object-fit:contain;object-position:center bottom}
+.ph.cut{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 12px 18px rgba(0,0,0,.35))}
+.jph.cut{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
+.ph.sil,.jph.sil,.bi.sil,.ci.sil{border:0;border-radius:0;background:none;box-shadow:none;display:block;padding:0}
+.sil svg{display:block;width:100%;height:100%}.sil .q{fill:var(--qc,rgba(0,0,0,.38))}
+.side .ph.sil{color:rgba(255,255,255,.95);filter:drop-shadow(0 12px 18px rgba(0,0,0,.25))}
+.champ .ph.sil{color:var(--ink);--qc:var(--bg)}
+.pick .pa .jph.sil{color:var(--redt);--qc:#fff}.pick .pb .jph.sil{color:var(--bluet);--qc:#fff}.pick .sel .jph.sil{color:#fff;--qc:rgba(0,0,0,.35)}
+.bi.sil{color:#a3acb1;--qc:#fff}.s.w .bi.sil{color:#fff;--qc:#111}
+.ci.sil{color:var(--ink);--qc:var(--bg)}
 @media(max-width:600px){.side{margin:1vh 1vw;border-radius:16px;padding:3vw}.vsx{padding:0}}
 </style>
 <section id="v-screen" hidden></section>
@@ -211,7 +221,9 @@ const okImg=v=>typeof v==='string'&&v.startsWith('data:image/');
 const cid=n=>{let x=7;for(const c of String(n).trim().toLowerCase())x=(x*31+c.codePointAt(0))>>>0;return 'p-'+x.toString(36)};
 const cpic=n=>{const p=n&&photos[cid(n)];return p&&okImg(p.a)?p.a:''};
 const pic=(id,s)=>{const v=photos[id]&&photos[id][s];if(okImg(v))return v;const b=ev.battles.find(x=>x.id===id);return b?cpic(b[s]):''};
-const phH=(id,s,name,cls)=>{const u=pic(id,s);return u?`<img class="${cls}" src="${esc(u)}" alt="">`:`<span class="${cls}">${esc((name||'?').trim().charAt(0).toUpperCase())}</span>`};
+const SIL='<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="32" r="22" fill="currentColor"/><path d="M6 100C6 73 26 59 50 59S94 73 94 100Z" fill="currentColor"/><text class="q" x="50" y="44" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="34">?</text></svg>';
+const silH=cls=>`<span class="${cls} sil">${SIL}</span>`;
+const phH=(id,s,name,cls)=>{const u=pic(id,s);return u?`<img class="${cls} cut" src="${esc(u)}" alt="">`:silH(cls)};
 const HEX=/^#[0-9a-fA-F]{6}$/;
 function normBrand(d){d=d&&typeof d==='object'?d:{};const o={...BDEF};
   for(const k of ['bg','ink','red','blue'])if(HEX.test(d[k]||''))o[k]=d[k];
@@ -351,7 +363,7 @@ function renderManual(){
   const el=$('#v-admin');if(!el.querySelector('#rchips'))return;
   if(!$('#rf').contains(document.activeElement))$('#rn').value=ev.roster.join('\n');
   const st=standing(),info2=n=>st[n]||{w:0,l:0,p:0};
-  $('#rchips').innerHTML=ev.roster.map(n=>{const s=info2(n),u=cpic(n);return `<button type="button" class="chip${s.l?' out':''}" data-cp="${esc(n)}" title="Subir foto de ${esc(n)}">${u?`<img class="ci" src="${esc(u)}" alt="">`:`<span class="ci">${esc(n.charAt(0).toUpperCase())}</span>`}<span>${esc(n)}</span><small>${s.l?'eliminado':s.p?'batalla pendiente':s.w?s.w+' ganada'+(s.w>1?'s':''):'en competencia'}</small></button>`}).join('')||'<p class="small muted" style="margin:0">Todavía no hay competidores.</p>';
+  $('#rchips').innerHTML=ev.roster.map(n=>{const s=info2(n),u=cpic(n);return `<button type="button" class="chip${s.l?' out':''}" data-cp="${esc(n)}" title="Subir foto de ${esc(n)}">${u?`<img class="ci cut" src="${esc(u)}" alt="">`:silH('ci')}<span>${esc(n)}</span><small>${s.l?'eliminado':s.p?'batalla pendiente':s.w?s.w+' ganada'+(s.w>1?'s':''):'en competencia'}</small></button>`}).join('')||'<p class="small muted" style="margin:0">Todavía no hay competidores.</p>';
   const all=$('#call').checked,pool=ev.roster.filter(n=>all||!info2(n).l);
   for(const id of ['ca','cb']){const sel=$('#'+id);if(sel===document.activeElement)continue;const v=sel.value;
     sel.innerHTML='<option value="">Elegir…</option>'+pool.map(n=>`<option value="${esc(n)}">${esc(n)}${info2(n).p?' (tiene batalla pendiente)':''}</option>`).join('');
@@ -555,8 +567,9 @@ $('#upf').addEventListener('change',e=>{const f=e.target.files[0];if(f&&upT)save
 async function shrink(file){
   const url=URL.createObjectURL(file);
   try{const img=new Image();await new Promise((r,j)=>{img.onload=r;img.onerror=j;img.src=url});
-    const S=360,s=Math.min(img.naturalWidth,img.naturalHeight),c=document.createElement('canvas');c.width=c.height=S;
-    c.getContext('2d').drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,S,S);return c.toDataURL('image/jpeg',.82)}
+    const M=520,k=Math.min(1,M/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    const alpha=/png|webp|gif|avif/i.test(file.type);return alpha?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.85)}
   finally{URL.revokeObjectURL(url)}
 }
 async function savePhoto(id,side,file){
