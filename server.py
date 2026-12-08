@@ -223,7 +223,7 @@ class H(BaseHTTPRequestHandler):
             if not isinstance(b, dict):
                 return self.send_json({"error": "datos inválidos"}, 400)
             clean = {}
-            for k in ("bg", "ink", "red", "blue"):
+            for k in ("bg", "ink", "red", "blue", "acc"):
                 v = str(b.get(k, ""))
                 if len(v) == 7 and v.startswith("#"):
                     clean[k] = v
@@ -248,6 +248,16 @@ class H(BaseHTTPRequestHandler):
                         except (TypeError, ValueError):
                             pass
                 clean["pos"] = cp
+            sz = b.get("sz")
+            if isinstance(sz, dict):
+                cz = {}
+                for k, v in list(sz.items())[:60]:
+                    if isinstance(k, str) and _re.fullmatch(r"[A-Za-z0-9]{1,20}", k):
+                        try:
+                            cz[k] = max(0.3, min(4.0, float(v)))
+                        except (TypeError, ValueError):
+                            pass
+                clean["sz"] = cz
             logo = b.get("logo")
             if isinstance(logo, str) and logo.startswith("data:image/"):
                 clean["logo"] = logo

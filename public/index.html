@@ -183,7 +183,7 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 .phase{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
 .phase span{padding:4px 12px;border-radius:999px;background:rgba(0,0,0,.12);font-size:14px;color:var(--mute)}
 .phase span.on{background:var(--ink);color:var(--bg);font-weight:700}
-.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.cols input[type=color]{padding:2px;height:44px;cursor:pointer}input[type=range]{padding:0;min-height:32px;accent-color:var(--ink)}
+.cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.cols input[type=color]{padding:2px;height:44px;cursor:pointer}input[type=range]{padding:0;min-height:32px;accent-color:var(--ink)}
 @media(max-width:600px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tabs{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap;border-bottom:2px solid var(--line);padding-bottom:8px}.tabs button{background:transparent;border-radius:999px}.tabs button.on{background:var(--ink);color:var(--bg)}
 #v-admin section{display:none}#v-admin[data-tab=control] section[data-t=control],#v-admin[data-tab=llaves] section[data-t=llaves],#v-admin[data-tab=ajustes] section[data-t=ajustes]{display:block}
@@ -208,12 +208,76 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 <input type="file" id="upf" accept="image/*" hidden>
 <div id="toast" role="status" aria-live="polite"></div>
 
+
+<style id="urban">
+/* URBANO: afiche callejero. Stickers con borde grueso, sombras duras, cinta adhesiva, puntos de spray. */
+:root{--hard:#111;--acc:#ffe14d}
+body{background-color:var(--bg);background-image:radial-gradient(color-mix(in srgb,var(--ink) 14%,transparent) 1.2px,transparent 1.6px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");background-size:14px 14px,160px 160px}
+#gf .gs{color:transparent;-webkit-text-stroke:3px #000;font-style:normal}
+#gf .gm{text-shadow:6px 6px 0 rgba(0,0,0,.35)}
+h1{text-transform:uppercase;letter-spacing:.01em;text-shadow:3px 3px 0 var(--acc)}
+button{border-radius:8px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:14px}
+.go,.jbk,.card .go{background:var(--hard)!important;color:#fff!important;border:2.5px solid var(--hard);box-shadow:4px 4px 0 var(--acc);transition:transform .08s,box-shadow .08s}
+.go:active,.jbk:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--acc)}
+.card{background:color-mix(in srgb,var(--bg),#fff 82%);color:#111;border:3px solid var(--hard);border-radius:6px;box-shadow:8px 8px 0 var(--hard)}
+.card .muted,.card label{color:#333}.card a{color:#111}
+.card h2{display:inline-block;background:var(--hard);color:#fff;padding:4px 12px 2px;transform:rotate(-1.5deg);text-transform:uppercase;box-shadow:3px 3px 0 var(--acc);margin-bottom:14px}
+.card button:not(.go):not(.chip):not(.up){background:#fff;color:#111;border:2.5px solid var(--hard);box-shadow:3px 3px 0 var(--hard)}
+.card button:not(.go):not(.chip):not(.up):active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--hard)}
+input,select,textarea{border:2.5px solid var(--hard);border-radius:6px}
+.tabs{border-bottom:4px solid var(--hard)}.tabs button{border:2.5px solid var(--hard);background:#fff;color:#111;box-shadow:3px 3px 0 var(--hard)}.tabs button.on{background:var(--hard);color:#fff;box-shadow:3px 3px 0 var(--acc);transform:rotate(-1.5deg)}
+.tile{border:4px solid var(--hard)!important;border-radius:8px;box-shadow:10px 10px 0 var(--hard);transition:transform .15s}
+.tile:nth-child(1){transform:rotate(-1.5deg)}.tile:nth-child(2){transform:rotate(1deg)}.tile:nth-child(3){transform:rotate(-.5deg)}
+.tile:hover{transform:rotate(0) translate(-3px,-3px)}
+.tile h2{text-transform:uppercase;font-size:40px;text-shadow:3px 3px 0 rgba(0,0,0,.35)}
+.tile.a{background:var(--acc)!important;color:#111}
+.home .vs{color:var(--acc);-webkit-text-stroke:2px var(--hard);text-shadow:none}
+.chip{border:2px solid var(--hard);background:#fff;color:#111}
+.jl li,.bl li{background:#fff;border:2px solid var(--hard)!important;border-radius:6px}.bl li.cur{box-shadow:4px 4px 0 var(--acc)}
+.phase span{border:2px solid var(--hard);background:#fff;color:#111}.phase span.on{background:var(--hard);color:#fff}
+.note{border:2.5px solid var(--hard);box-shadow:4px 4px 0 var(--hard)}
+#toast{background:var(--hard);color:#fff;border:2px solid var(--acc);border-radius:6px}
+/* juez */
+.pick button{border:3px solid var(--hard)!important;border-radius:10px;box-shadow:5px 5px 0 var(--hard);text-transform:uppercase}
+.pick button:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--hard)}
+.pick .sel{box-shadow:5px 5px 0 var(--acc)!important;transform:rotate(-1deg)}
+.jstat{background:#fff;color:#111;border:2.5px solid var(--hard);border-radius:6px;box-shadow:4px 4px 0 var(--hard)}
+.jstat.ok{background:var(--acc);color:#111}
+/* pantalla */
+.side{border:clamp(3px,.45vw,7px) solid var(--hard);border-radius:12px;box-shadow:clamp(6px,1vw,16px) clamp(6px,1vw,16px) 0 var(--hard)}
+.side.r{transform:rotate(-.8deg)}.side.b{transform:rotate(.8deg)}
+.side .nm{text-transform:uppercase;text-shadow:.06em .06em 0 var(--hard)}
+.side .cn{display:inline-block;background:var(--hard);color:#fff;padding:.25em .7em;transform:rotate(-2deg);margin-bottom:.6vh;letter-spacing:.12em}
+.vsx{background:var(--acc);color:#111;border:clamp(3px,.4vw,6px) solid var(--hard);padding:.08em .3em .02em;transform:rotate(-8deg);box-shadow:.08em .08em 0 var(--hard);z-index:2;line-height:1}
+.sc-top .ev{background:var(--hard);color:#fff;padding:.15em .5em;transform:rotate(-1.5deg);display:inline-block;justify-self:start;box-shadow:.12em .12em 0 var(--acc);text-transform:uppercase}
+.sc-top .rd{background:var(--acc);color:#111;padding:.2em .7em;border:3px solid var(--hard);transform:rotate(2deg);font-weight:800}
+.status{display:inline-block;background:var(--hard);color:#fff;padding:.35em 1em;transform:rotate(-1deg);font-weight:700}
+.status.muted{color:#fff;opacity:1}
+.jc{background:#fff;border:clamp(3px,.35vw,5px) solid var(--hard);border-radius:8px;box-shadow:6px 6px 0 var(--hard)}
+.jc .jn{color:#333}.jc.in{background:var(--acc)}
+.jc.pa,.jc.pb,.jc.pt{border-color:var(--hard)}
+.win{z-index:6}
+.bar button:not(.jbk){background:#fff;color:#111;border:2.5px solid var(--hard);box-shadow:3px 3px 0 var(--hard)}
+.jc{width:clamp(56px,min(9vw,13vh),150px)}
+.sc-bot{padding-bottom:2.2vh}.status{margin-bottom:1.2vh}
+.win div{background:var(--acc);color:#111;border:clamp(4px,.5vw,8px) solid var(--hard);box-shadow:.1em .1em 0 var(--hard);text-transform:uppercase}
+.bm{border:3px solid var(--hard);border-radius:6px;box-shadow:5px 5px 0 var(--hard)}
+.bcol h3{display:inline-block;align-self:center;background:var(--hard);color:#fff;padding:.15em .6em;transform:rotate(-1.5deg);text-transform:uppercase}
+.bm .s.w{background:var(--acc);color:#111}.s.w .bi.sil{color:#111;--qc:var(--acc)}
+.cn2{text-transform:uppercase;text-shadow:3px 3px 0 var(--acc)}
+.sc-idle h1{text-shadow:6px 6px 0 var(--acc)}
+.res li{border-bottom:3px dashed var(--ink)}
+/* editor */
+.szc{display:none}
+#v-screen.editing .szc{display:flex;gap:4px;position:absolute;left:24px;top:-14px;z-index:5}
+#v-screen.editing .szc button{min-height:30px;height:30px;padding:0 9px;border-radius:999px;background:#fff;color:#111;border:2px solid #111;font-size:13px;line-height:1;box-shadow:none;letter-spacing:0;text-transform:none}
+</style>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DEF={title:'La Minga Breaking',judges:3,allowTie:false,battles:[],current:null,phase:'wait',key:''};
-const BDEF={bg:'#1dc4b6',ink:'#08201e',red:'#e3221c',blue:'#1d44d8',na:'Rojo',nb:'Azul',words:'PAZ, UNIÓN, AMOR, MUCHA DIVERSIÓN',gop:20,logo:'',tx:{},pos:{}};
+const BDEF={bg:'#1dc4b6',ink:'#08201e',red:'#e3221c',blue:'#1d44d8',na:'Rojo',nb:'Azul',words:'PAZ, UNIÓN, AMOR, MUCHA DIVERSIÓN',gop:20,logo:'',tx:{},pos:{},sz:{},acc:'#ffe14d'};
 let BR={...BDEF},bv=0,brandDirty=false;
 let aTab=null;
 let appOff=false,kArm=false,revKey='',revDone=false,revTimer=null,photos={},photoV=0,upT=null,jLl=false,seenP={},ev=norm({}),votes={},online=false,ver=0,pv=0,info=null,ready=false,lastScreenSig='',delArm=null;
@@ -235,16 +299,17 @@ const silH=cls=>`<span class="${cls} sil">${SIL}</span>`;
 const phH=(id,s,name,cls)=>{const u=pic(id,s);return u?`<img class="${cls} cut" src="${esc(u)}" alt="">`:silH(cls)};
 const HEX=/^#[0-9a-fA-F]{6}$/;
 function normBrand(d){d=d&&typeof d==='object'?d:{};const o={...BDEF};
-  for(const k of ['bg','ink','red','blue'])if(HEX.test(d[k]||''))o[k]=d[k];
+  for(const k of ['bg','ink','red','blue','acc'])if(HEX.test(d[k]||''))o[k]=d[k];
   for(const k of ['na','nb'])if(typeof d[k]==='string'&&d[k].trim())o[k]=d[k].trim().slice(0,14);
   if(typeof d.words==='string')o.words=d.words.slice(0,200);
   if(Number.isFinite(+d.gop))o.gop=Math.max(0,Math.min(60,+d.gop));
   o.logo=typeof d.logo==='string'&&d.logo.startsWith('data:image/')?d.logo:'';
   o.tx={};if(d.tx&&typeof d.tx==='object')for(const [k,v] of Object.entries(d.tx).slice(0,60))if(/^[a-zA-Z0-9]{1,20}$/.test(k)&&typeof v==='string'&&v.trim())o.tx[k]=v.trim().slice(0,80);
   o.pos={};if(d.pos&&typeof d.pos==='object')for(const [k,v] of Object.entries(d.pos).slice(0,60))if(/^[a-zA-Z0-9]{1,20}$/.test(k)&&v&&Number.isFinite(+v.x)&&Number.isFinite(+v.y))o.pos[k]={x:Math.max(-100,Math.min(100,+v.x)),y:Math.max(-100,Math.min(100,+v.y))};
+  o.sz={};if(d.sz&&typeof d.sz==='object')for(const [k,v] of Object.entries(d.sz).slice(0,60))if(/^[a-zA-Z0-9]{1,20}$/.test(k)&&Number.isFinite(+v))o.sz[k]=Math.max(.3,Math.min(4,+v));
   return o}
 function applyBrand(){
-  const r=document.documentElement.style;for(const k of ['bg','ink','red','blue'])r.setProperty('--'+k,BR[k]);
+  const r=document.documentElement.style;for(const k of ['bg','ink','red','blue','acc'])r.setProperty('--'+k,BR[k]);
   const ws=BR.words.split(',').map(s=>s.trim()).filter(Boolean),gf=$('#gf');
   if(gf){gf.style.opacity=ws.length?(BR.gop/100):0;gf.querySelectorAll('span').forEach((s,i)=>{if(ws.length)s.textContent=ws[i%ws.length]})}
   const a=$('#hna'),b=$('#hnb');if(a)a.textContent=BR.na;if(b)b.textContent=BR.nb;
@@ -252,9 +317,9 @@ function applyBrand(){
   const bl=$('#blogo');if(bl&&bl.dataset.v!==(BR.logo||'d')){bl.dataset.v=BR.logo||'d';bl.innerHTML='';const im=document.createElement('img');im.src=BR.logo||'logo.png';im.alt='';im.style.cssText='max-width:88%;max-height:88%';bl.appendChild(im)}
 }
 function fillBrandForm(){if(!$('#bf')||$('#bf').contains(document.activeElement)||brandDirty)return;
-  for(const k of ['bg','ink','red','blue'])$('#bc-'+k).value=BR[k];
+  for(const k of ['bg','ink','red','blue','acc'])$('#bc-'+k).value=BR[k];
   $('#bn-a').value=BR.na;$('#bn-b').value=BR.nb;$('#bw').value=BR.words;$('#bo').value=BR.gop}
-function readBrandForm(){const o={...BR};for(const k of ['bg','ink','red','blue'])o[k]=$('#bc-'+k).value;
+function readBrandForm(){const o={...BR};for(const k of ['bg','ink','red','blue','acc'])o[k]=$('#bc-'+k).value;
   o.na=$('#bn-a').value.trim()||'Rojo';o.nb=$('#bn-b').value.trim()||'Azul';o.words=$('#bw').value;o.gop=+$('#bo').value;return normBrand(o)}
 let bchain=Promise.resolve();
 function saveBrand(){const snap={...BR};brandDirty=false;bchain=bchain.then(()=>api('/api/brand',{pin:adminPin,brand:snap})).then(()=>toast('Personalización guardada')).catch(denied)}
@@ -307,9 +372,9 @@ function render(){
 let scrEdit=false;
 const T=(k,d)=>esc(BR.tx&&BR.tx[k]?BR.tx[k]:d);
 const X=(k,d)=>{const v=k==='@title'?ev.title:(BR.tx&&BR.tx[k]?BR.tx[k]:d);return scrEdit?`<span data-tx="${k}" data-def="${esc(d)}" contenteditable="plaintext-only" spellcheck="false">${esc(v)}</span>`:`<span>${esc(v)}</span>`};
-const G=k=>scrEdit?`<span class="grip" data-g="${k}" title="Arrastra para mover">✥</span>`:'';
+const G=k=>scrEdit?`<span class="grip" data-g="${k}" title="Arrastra para mover">✥</span><span class="szc"><button type="button" data-sz="${k}" data-d="-1" title="Más chico">A−</button><button type="button" data-sz="${k}" data-d="1" title="Más grande">A+</button></span>`:'';
 function applyPos(){const sc=$('#v-screen');if(!sc)return;sc.classList.toggle('editing',scrEdit);
-  sc.querySelectorAll('[data-blk]').forEach(el=>{const p=BR.pos&&BR.pos[el.dataset.blk];el.style.translate=p?`${p.x}vw ${p.y}vh`:''})}
+  sc.querySelectorAll('[data-blk]').forEach(el=>{const p=BR.pos&&BR.pos[el.dataset.blk],z=BR.sz&&BR.sz[el.dataset.blk];el.style.translate=p?`${p.x}vw ${p.y}vh`:'';el.style.scale=z&&z!==1?String(z):''})}
 let posT=null;function savePosSoon(){clearTimeout(posT);posT=setTimeout(saveBrand,600)}
 function renderScreen(){
   const b=curB(),vs=curVotes();
@@ -319,7 +384,7 @@ function renderScreen(){
   const ae=document.activeElement;if(scrEdit&&ae&&ae.closest&&ae.closest('#v-screen [data-tx]'))return;
   if(JSON.stringify([sig,showBk])===lastScreenSig){applyPos();return}lastScreenSig=JSON.stringify([sig,showBk]);
   const ctl=`<button class="fs" id="fsb">Pantalla completa</button><a class="back" href="#">Menú</a>${adminPin?`<button class="fs ed" id="scedit">${scrEdit?'Terminar edición':'Editar pantalla'}</button>`:''}`
-    +(scrEdit?`<div class="edbar"><b>Modo edición</b><span>Arrastra con ✥ para mover · toca un texto para cambiarlo</span><button id="screset">Restablecer todo</button><button id="scdone">Listo</button></div>`:'');
+    +(scrEdit?`<div class="edbar"><b>Modo edición</b><span>✥ mover · A− A+ tamaño · toca un texto para cambiarlo</span><button id="screset">Restablecer todo</button><button id="scdone">Listo</button></div>`:'');
   const top=(right,rk,rdef)=>`<div class="sc-top"><span class="ev" data-blk="title">${G('title')}${X('@title',ev.title)}</span><span class="lgw" data-blk="logo">${G('logo')}<img class="lg" src="logo.png" alt="Logo del evento"></span><span class="rd" data-blk="round">${G('round')}${right!=null?esc(right):X(rk,rdef)}</span></div>`;
   if(showBk){
     const ad=ev.adv&&ev.adv.name?(ev.adv.id?`${X('adv','Avanza')} <b>${esc(ev.adv.name)}</b> ${X('advto','a')} ${esc(ev.adv.round)}`:`${X('champ','Campeón')}: <b>${esc(ev.adv.name)}</b>`):'&nbsp;';
@@ -458,6 +523,7 @@ function renderAdmin(){
           <label>Texto<input type="color" id="bc-ink" data-k="ink"></label>
           <label>Esquina 1<input type="color" id="bc-red" data-k="red"></label>
           <label>Esquina 2<input type="color" id="bc-blue" data-k="blue"></label>
+          <label>Acento<input type="color" id="bc-acc" data-k="acc"></label>
         </div>
         <div class="row" style="margin-top:10px"><label>Nombre esquina 1<input id="bn-a" maxlength="14" placeholder="Rojo"></label><label>Nombre esquina 2<input id="bn-b" maxlength="14" placeholder="Azul"></label></div>
         <label style="margin-top:10px">Palabras del fondo, separadas por coma (vacío = sin fondo)<input id="bw" maxlength="200" placeholder="PAZ, UNIÓN, AMOR"></label>
@@ -588,8 +654,9 @@ document.addEventListener('submit',e=>{
 window.addEventListener('hashchange',route);
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.id==='scedit'||t.id==='scdone'){scrEdit=!scrEdit&&t.id==='scedit';if(t.id==='scdone')scrEdit=false;lastScreenSig='';renderScreen();if(!scrEdit)toast('Diseño de pantalla guardado')}
+  if(t.dataset.sz){const k=t.dataset.sz,z=Math.round(Math.max(.3,Math.min(4,((BR.sz&&BR.sz[k])||1)+(+t.dataset.d)*.1))*100)/100;BR={...BR,sz:{...BR.sz,[k]:z}};applyPos();savePosSoon();return}
   if(t.id==='screset'){if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='¿Seguro? Toca otra vez';setTimeout(()=>{if(t.isConnected){t.dataset.arm='';t.textContent='Restablecer todo'}},3000);return}
-    BR={...BR,tx:{},pos:{}};saveBrand();lastScreenSig='';renderScreen()}
+    BR={...BR,tx:{},pos:{},sz:{}};saveBrand();lastScreenSig='';renderScreen()}
 });
 let drag=null;
 document.addEventListener('pointerdown',e=>{const g=e.target.closest('#v-screen .grip');if(!g||!scrEdit)return;e.preventDefault();

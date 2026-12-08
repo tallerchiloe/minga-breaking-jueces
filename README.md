@@ -58,7 +58,7 @@ Las batallas se juegan igual que siempre desde la pestaña **Batalla en vivo**.
 En la Mesa de control, pestaña **Ajustes**, la tarjeta **Personalización** permite cambiar, sin tocar código:
 
 - **Logo** del evento (PNG con fondo transparente se ve mejor).
-- **Colores**: fondo, texto, esquina 1 (izquierda) y esquina 2 (derecha).
+- **Colores**: fondo, texto, esquina 1 (izquierda), esquina 2 (derecha) y **acento** (el amarillo de los stickers, sombras y cartel del ganador).
 - **Nombres de las esquinas** (por ejemplo "Rojo" y "Azul").
 - **Palabras del fondo** tipo graffiti, separadas por coma, y su intensidad. Si se deja vacío, no hay fondo.
 
@@ -69,6 +69,7 @@ Los cambios se ven al instante en la Mesa de control; al tocar **Guardar persona
 En la ventana de la **Pantalla**, en el computador servidor, toca **Editar pantalla** (abajo a la izquierda):
 
 - **Mover:** arrastra cualquier bloque desde su círculo **✥** (título, logo, ronda, tarjetas de cada esquina, VS, marcador, luces de los jueces, cartel del ganador, llaves).
+- **Cambiar tamaño:** usa los botones **A−** y **A+** de cada bloque.
 - **Cambiar textos:** toca cualquier texto con borde punteado y escríbelo de nuevo; **Enter** para guardar, **Esc** para volver al original. El logo no es editable (se cambia en Ajustes).
 - **Restablecer todo:** vuelve a los textos y posiciones originales.
 - **Listo:** sale del modo edición. Todo queda guardado y se ve igual en cualquier otra pantalla conectada.
