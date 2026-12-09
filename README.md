@@ -32,6 +32,16 @@ Desde ahí, usa solo el ícono **La Minga Breaking** del escritorio.
 
 > La primera vez puede aparecer un aviso del firewall de Windows: elige **Permitir acceso** en **redes privadas** para que los celulares puedan conectarse.
 
+## Conectar a los jueces con códigos QR
+
+En **Batalla en vivo → Conectar jueces**:
+
+1. Escribe el **nombre y la clave de la wifi** del evento y toca **Guardar wifi**. Se crea un QR que conecta el celular a esa wifi.
+2. Elige la **cantidad de jueces** y, si quieres, escribe el nombre de cada uno. Cada juez tiene **su propio QR**, que ya trae el PIN: no hay que escribir nada.
+3. Toca **Mostrar los QR en la pantalla** para que los jueces los escaneen desde el proyector, o **Imprimir tarjetas** para dejarlas en la mesa de jueces. Al abrir la votación, la pantalla vuelve sola a la batalla.
+
+El juez solo abre la cámara, escanea el QR de la wifi, después escanea su QR de juez, y queda listo para votar. Si cambia de celular, escanea el mismo QR y sigue siendo el mismo juez.
+
 ## Flujo de una batalla
 
 1. En **Generar llaves**, escribe los competidores (uno por línea) o agrega batallas sueltas.

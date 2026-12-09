@@ -248,6 +248,9 @@ class H(BaseHTTPRequestHandler):
                         except (TypeError, ValueError):
                             pass
                 clean["pos"] = cp
+            net = b.get("net")
+            if isinstance(net, dict):
+                clean["net"] = {"ssid": str(net.get("ssid", ""))[:32], "pass": str(net.get("pass", ""))[:63]}
             sz = b.get("sz")
             if isinstance(sz, dict):
                 cz = {}

@@ -205,6 +205,7 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 </style>
 <section id="v-admin" class="wrap" hidden></section>
 
+<script src="qr.js"></script>
 <input type="file" id="upf" accept="image/*" hidden>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -268,6 +269,17 @@ input,select,textarea{border:2.5px solid var(--hard);border-radius:6px}
 .sc-idle h1{text-shadow:6px 6px 0 var(--acc)}
 .res li{border-bottom:3px dashed var(--ink)}
 /* editor */
+.cx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:18px}.cx h3{font-family:Anton,sans-serif;font-weight:400;font-size:20px;margin:0 0 8px;text-transform:uppercase}
+.qrw{background:#fff;border:3px solid var(--hard);border-radius:6px;padding:6px;margin-top:10px;max-width:220px}.qrw svg{display:block;width:100%;height:auto}.qrw.sm{max-width:120px;margin:0}
+.qrt{font-weight:700;margin-top:6px;word-break:break-all}
+.cxl{display:grid;gap:12px;margin-top:10px}.cxi{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center}
+@media(max-width:820px){.cx{grid-template-columns:1fr}}
+.qrsw{display:grid;place-items:center;padding:1vh 3vw;min-height:0;overflow:auto}
+.qrs{display:flex;flex-wrap:wrap;gap:clamp(12px,2.5vw,40px);justify-content:center;align-items:flex-start}
+.qrc{background:#fff;color:#111;border:clamp(3px,.4vw,6px) solid var(--hard);border-radius:10px;box-shadow:10px 10px 0 var(--hard);padding:clamp(8px,1.2vw,18px);text-align:center;width:clamp(150px,18vw,300px);position:relative}
+.qrc:nth-child(odd){transform:rotate(-1.2deg)}.qrc:nth-child(even){transform:rotate(1deg)}
+.qrc .qrw{border:0;padding:0;margin:0 auto;max-width:none}.qrc h3{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(16px,1.8vw,30px);margin:.4em 0 0}.qrc p{margin:.3em 0 0;font-size:clamp(12px,1.1vw,18px);font-weight:700}
+.qrn{position:absolute;left:-14px;top:-14px;width:clamp(30px,2.6vw,46px);aspect-ratio:1;border-radius:50%;background:var(--acc);border:3px solid var(--hard);display:grid;place-items:center;font-family:Anton,sans-serif;font-size:clamp(16px,1.5vw,26px)}
 .szc{display:none}
 #v-screen.editing .szc{display:flex;gap:4px;position:absolute;left:24px;top:-14px;z-index:5}
 #v-screen.editing .szc button{min-height:30px;height:30px;padding:0 9px;border-radius:999px;background:#fff;color:#111;border:2px solid #111;font-size:13px;line-height:1;box-shadow:none;letter-spacing:0;text-transform:none}
@@ -277,7 +289,7 @@ input,select,textarea{border:2.5px solid var(--hard);border-radius:6px}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DEF={title:'La Minga Breaking',judges:3,allowTie:false,battles:[],current:null,phase:'wait',key:''};
-const BDEF={bg:'#1dc4b6',ink:'#08201e',red:'#e3221c',blue:'#1d44d8',na:'Rojo',nb:'Azul',words:'PAZ, UNIÓN, AMOR, MUCHA DIVERSIÓN',gop:20,logo:'',tx:{},pos:{},sz:{},acc:'#ffe14d'};
+const BDEF={bg:'#1dc4b6',ink:'#08201e',red:'#e3221c',blue:'#1d44d8',na:'Rojo',nb:'Azul',words:'PAZ, UNIÓN, AMOR, MUCHA DIVERSIÓN',gop:20,logo:'',tx:{},pos:{},sz:{},acc:'#ffe14d',net:{ssid:'',pass:''}};
 let BR={...BDEF},bv=0,brandDirty=false;
 let aTab=null;
 let appOff=false,kArm=false,revKey='',revDone=false,revTimer=null,photos={},photoV=0,upT=null,jLl=false,seenP={},ev=norm({}),votes={},online=false,ver=0,pv=0,info=null,ready=false,lastScreenSig='',delArm=null;
@@ -287,7 +299,7 @@ let judgeName=store.get('bk-judge')||'';
 function norm(d){
   d=d&&typeof d==='object'?d:{};
   const b=Array.isArray(d.battles)?d.battles.filter(x=>x&&typeof x==='object').map(x=>({id:String(x.id||''),round:String(x.round||''),a:String(x.a||''),b:String(x.b||''),winner:['a','b','t'].includes(x.winner)?x.winner:null,score:String(x.score||''),r:Number.isInteger(x.r)?x.r:null,m:Number.isInteger(x.m)?x.m:null,g:String(x.g||'')})):[];
-  return {title:String(d.title||DEF.title),judges:Math.min(9,Math.max(1,+d.judges||3)),allowTie:!!d.allowTie,battles:b,current:d.current?String(d.current):null,phase:['wait','vote','reveal'].includes(d.phase)?d.phase:'wait',key:String(d.key||''),bk:!!d.bk,roster:Array.isArray(d.roster)?[...new Set(d.roster.map(s=>String(s).trim().slice(0,40)).filter(Boolean))].slice(0,128):[],adv:d.adv&&typeof d.adv==='object'?{id:String(d.adv.id||''),s:d.adv.s==='b'?'b':'a',name:String(d.adv.name||''),round:String(d.adv.round||'')}:null};
+  return {title:String(d.title||DEF.title),judges:Math.min(9,Math.max(1,+d.judges||3)),allowTie:!!d.allowTie,battles:b,current:d.current?String(d.current):null,phase:['wait','vote','reveal'].includes(d.phase)?d.phase:'wait',key:String(d.key||''),bk:!!d.bk,qr:!!d.qr,jn:Array.isArray(d.jn)?d.jn.slice(0,9).map(s=>String(s||'').trim().slice(0,30)):[],roster:Array.isArray(d.roster)?[...new Set(d.roster.map(s=>String(s).trim().slice(0,40)).filter(Boolean))].slice(0,128):[],adv:d.adv&&typeof d.adv==='object'?{id:String(d.adv.id||''),s:d.adv.s==='b'?'b':'a',name:String(d.adv.name||''),round:String(d.adv.round||'')}:null};
 }
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
 const okImg=v=>typeof v==='string'&&v.startsWith('data:image/');
@@ -306,6 +318,7 @@ function normBrand(d){d=d&&typeof d==='object'?d:{};const o={...BDEF};
   o.logo=typeof d.logo==='string'&&d.logo.startsWith('data:image/')?d.logo:'';
   o.tx={};if(d.tx&&typeof d.tx==='object')for(const [k,v] of Object.entries(d.tx).slice(0,60))if(/^[a-zA-Z0-9]{1,20}$/.test(k)&&typeof v==='string'&&v.trim())o.tx[k]=v.trim().slice(0,80);
   o.pos={};if(d.pos&&typeof d.pos==='object')for(const [k,v] of Object.entries(d.pos).slice(0,60))if(/^[a-zA-Z0-9]{1,20}$/.test(k)&&v&&Number.isFinite(+v.x)&&Number.isFinite(+v.y))o.pos[k]={x:Math.max(-100,Math.min(100,+v.x)),y:Math.max(-100,Math.min(100,+v.y))};
+  o.net={ssid:'',pass:''};if(d.net&&typeof d.net==='object'){o.net.ssid=String(d.net.ssid||'').slice(0,32);o.net.pass=String(d.net.pass||'').slice(0,63)}
   o.sz={};if(d.sz&&typeof d.sz==='object')for(const [k,v] of Object.entries(d.sz).slice(0,60))if(/^[a-zA-Z0-9]{1,20}$/.test(k)&&Number.isFinite(+v))o.sz[k]=Math.max(.3,Math.min(4,+v));
   return o}
 function applyBrand(){
@@ -333,6 +346,14 @@ const newKey=id=>id+'-'+Date.now().toString(36);
 
 let adminPin=store.get('bk-apin')||'',judgePin=store.get('bk-jpin')||'';
 let judgeId=store.get('bk-jid');if(!judgeId){judgeId='j'+Math.random().toString(36).slice(2,12);store.set('bk-jid',judgeId)}
+let judgeSlot=+(store.get('bk-slot')||0);
+function takeJudgeLink(){const m=location.hash.match(/^#juez-(\d*)-([A-Za-z0-9]{1,12})$/);if(!m)return;
+  judgePin=m[2];store.set('bk-jpin',judgePin);
+  if(m[1]){judgeSlot=+m[1];judgeId='slot'+judgeSlot;store.set('bk-slot',String(judgeSlot));store.set('bk-jid',judgeId)}
+  else{judgeSlot=0;store.set('bk-slot','')}
+  history.replaceState(null,'','#juez')}
+takeJudgeLink();
+const slotName=n=>(ev.jn&&ev.jn[n-1])||('Juez '+n);
 async function api(path,data){
   const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
   let j={};try{j=await r.json()}catch(e){}
@@ -357,6 +378,7 @@ function putPhoto(id,obj){pchain=pchain.then(()=>api('/api/photo',{pin:adminPin,
 
 /* ---------- vistas ---------- */
 function route(){
+  takeJudgeLink();
   const h=location.hash.slice(1);const v=['pantalla','juez','admin'].includes(h)?h:'home';
   $('#v-home').hidden=v!=='home';$('#v-screen').hidden=v!=='pantalla';$('#v-judge').hidden=v!=='juez';$('#v-admin').hidden=v!=='admin';
   lastScreenSig='';render();
@@ -378,7 +400,7 @@ function applyPos(){const sc=$('#v-screen');if(!sc)return;sc.classList.toggle('e
 let posT=null;function savePosSoon(){clearTimeout(posT);posT=setTimeout(saveBrand,600)}
 function renderScreen(){
   const b=curB(),vs=curVotes();
-  const sig=JSON.stringify([ready,ev.title,b,ev.phase,ev.key,ev.judges,vs.map(([k,v])=>[k,v.name,v.pick]),ev.battles.map(x=>x.winner),photoV,BR.na,BR.nb,BR.tx,scrEdit,!!adminPin]);
+  const sig=JSON.stringify([ready,ev.title,b,ev.phase,ev.key,ev.judges,vs.map(([k,v])=>[k,v.name,v.pick]),ev.battles.map(x=>x.winner),photoV,BR.na,BR.nb,BR.tx,scrEdit,!!adminPin,ev.qr,ev.jn,BR.net,info&&info.ips]);
   if(ev.phase==='reveal'){if(revKey!==ev.key){revKey=ev.key;revDone=false;clearTimeout(revTimer);revTimer=setTimeout(()=>{revDone=true;renderScreen()},6000)}}else{revKey='';revDone=false;clearTimeout(revTimer)}
   const showBk=ev.battles.length>0&&(ev.bk||(ev.phase==='reveal'&&revDone)||!b);
   const ae=document.activeElement;if(scrEdit&&ae&&ae.closest&&ae.closest('#v-screen [data-tx]'))return;
@@ -386,6 +408,7 @@ function renderScreen(){
   const ctl=`<button class="fs" id="fsb">Pantalla completa</button><a class="back" href="#">Menú</a>${adminPin?`<button class="fs ed" id="scedit">${scrEdit?'Terminar edición':'Editar pantalla'}</button>`:''}`
     +(scrEdit?`<div class="edbar"><b>Modo edición</b><span>✥ mover · A− A+ tamaño · toca un texto para cambiarlo</span><button id="screset">Restablecer todo</button><button id="scdone">Listo</button></div>`:'');
   const top=(right,rk,rdef)=>`<div class="sc-top"><span class="ev" data-blk="title">${G('title')}${X('@title',ev.title)}</span><span class="lgw" data-blk="logo">${G('logo')}<img class="lg" src="logo.png" alt="Logo del evento"></span><span class="rd" data-blk="round">${G('round')}${right!=null?esc(right):X(rk,rdef)}</span></div>`;
+  if(ev.qr){$('#v-screen').innerHTML=top(null,'qrlabel','Jueces: escaneen aquí')+`<div class="qrsw" data-blk="qrs">${G('qrs')}${qrScreenHTML()}</div><div></div>${ctl}`;applyPos();return}
   if(showBk){
     const ad=ev.adv&&ev.adv.name?(ev.adv.id?`${X('adv','Avanza')} <b>${esc(ev.adv.name)}</b> ${X('advto','a')} ${esc(ev.adv.round)}`:`${X('champ','Campeón')}: <b>${esc(ev.adv.name)}</b>`):'&nbsp;';
     $('#v-screen').innerHTML=top(null,'bklabel','Llaves')+`<div class="bk" data-blk="bk">${G('bk')}${bracketHTML()}</div><div class="sc-bot"><div class="status" data-blk="status">${G('status')}${ad}</div></div>${ctl}`;
@@ -421,6 +444,7 @@ function renderScreen(){
 
 function renderJudge(){
   const el=$('#v-judge');
+  if(judgeSlot&&judgePin){const nm=slotName(judgeSlot);if(judgeName!==nm){judgeName=nm;store.set('bk-judge',nm);el.innerHTML=''}}
   if(!judgeName||!judgePin){
     if(el.querySelector('#jn'))return;
     el.innerHTML=`<form class="login" id="jf"><img class="jlogo" src="logo.png" alt="La Minga Breaking" style="width:130px"><h1>Hola, juez</h1><p class="muted">Escribe tu nombre como quieres que salga en la pantalla y el PIN de jueces que te dio la organización.</p><input id="jn" maxlength="40" placeholder="Ej: Bgirl Luna" autocomplete="nickname" required value="${esc(judgeName)}"><input id="jp" inputmode="numeric" maxlength="12" placeholder="PIN de jueces" required autocomplete="off"><button class="go" type="submit">Entrar</button><a href="#" class="small">Volver al menú</a></form>`;
@@ -465,6 +489,44 @@ function addBattle(round,a,b){const id='b'+Date.now().toString(36)+Math.random()
   const nb={id,round,a,b,winner:null,score:''};const p={battles:[...ev.battles,nb]};
   if(!ev.current||!curB()){p.current=id;p.phase='wait';p.key=newKey(id)}
   saveEv(p);return id}
+function baseURL(){const loc=location.hostname==='localhost'||location.hostname==='127.0.0.1';const port=location.port?':'+location.port:'';
+  return loc?(info&&info.ips&&info.ips[0]?'http://'+info.ips[0]+port:''):location.origin}
+const pinJ=()=>info&&info.pins?info.pins.juez:'';
+const wifiQR=()=>{const n=BR.net;if(!n.ssid)return '';const e=s=>s.replace(/([\;,:"])/g,'\\$1');return `WIFI:T:${n.pass?'WPA':'nopass'};S:${e(n.ssid)};${n.pass?'P:'+e(n.pass)+';':''};`};
+const judgeURL=n=>baseURL()+'/#juez-'+(n||'')+'-'+pinJ();
+const qrBox=(txt,label)=>{try{return QR.svg(txt,{label})}catch(e){return ''}};
+let connSig='';
+function renderConn(){const c=$('#a-conn');if(!c)return;
+  if(!c.querySelector('#cx-ssid')){c.innerHTML=`<h2>Conectar jueces</h2>
+    <p class="small" style="margin:0 0 12px">Cada juez escanea <b>2 códigos con la cámara</b>: primero la wifi y después el suyo. Sin escribir nada.</p>
+    <div class="cx"><div class="cxw"><h3>1 · Wifi del evento</h3>
+      <div class="row"><label>Nombre de la wifi<input id="cx-ssid" maxlength="32" placeholder="MingaJueces"></label><label>Clave<input id="cx-pass" maxlength="63" placeholder="(vacía si no tiene)"></label></div>
+      <button type="button" id="cx-save" style="margin-top:8px">Guardar wifi</button><div id="cx-wqr" class="qrw"></div></div>
+    <div class="cxj"><h3>2 · Código de cada juez</h3>
+      <label class="chk" style="margin:0"><span>Cantidad de jueces</span><select id="cx-n" style="width:auto">${[1,2,3,4,5,6,7,8,9].map(n=>`<option>${n}</option>`).join('')}</select></label>
+      <div id="cx-list" class="cxl"></div></div></div>
+    <div class="row" style="margin-top:14px"><button type="button" class="go" id="cx-scr" style="flex:1 1 220px"></button><button type="button" id="cx-print" style="flex:1 1 160px">Imprimir tarjetas</button></div>
+    <p class="small" id="cx-warn" style="margin:10px 0 0"></p>`}
+  const ae=document.activeElement;
+  if(ae!==$('#cx-ssid')&&ae!==$('#cx-pass')&&!c.dataset.netDirty){$('#cx-ssid').value=BR.net.ssid;$('#cx-pass').value=BR.net.pass}
+  if(ae!==$('#cx-n'))$('#cx-n').value=String(ev.judges);
+  $('#cx-scr').textContent=ev.qr?'Quitar los QR de la pantalla':'Mostrar los QR en la pantalla';
+  const base=baseURL(),sig=JSON.stringify([base,pinJ(),ev.judges,ev.jn,BR.net]);
+  $('#cx-warn').innerHTML=base?'':'<b>No se detectó la red.</b> Conecta este computador al router o a la wifi del evento y vuelve a abrir la app.';
+  if(sig===connSig&&!(ae&&ae.closest&&ae.closest('#cx-list')))return;
+  if(ae&&ae.closest&&ae.closest('#cx-list'))return;
+  connSig=sig;
+  const w=wifiQR();$('#cx-wqr').innerHTML=w?`${qrBox(w,'QR de la wifi')}<div class="qrt">${esc(BR.net.ssid)}${BR.net.pass?' · '+esc(BR.net.pass):''}</div>`:'<p class="small">Escribe el nombre y la clave de la wifi para crear su código.</p>';
+  $('#cx-list').innerHTML=base&&pinJ()?Array.from({length:ev.judges},(_,i)=>{const n=i+1;return `<div class="cxi"><div class="qrw sm">${qrBox(judgeURL(n),'QR del juez '+n)}</div><div><label>Juez ${n}<input data-jn="${n}" maxlength="30" value="${esc((ev.jn&&ev.jn[i])||'')}" placeholder="Juez ${n}"></label><div class="small" style="word-break:break-all;margin-top:4px">${esc(judgeURL(n))}</div></div></div>`}).join(''):'<p class="small">Los códigos aparecen cuando la app detecta la red.</p>';
+}
+function qrScreenHTML(){const w=wifiQR();
+  return `<div class="qrs">${w?`<div class="qrc"><div class="qrn">1</div><div class="qrw">${qrBox(w,'QR de la wifi')}</div><h3>${T('qrwifi','Conéctate a la wifi')}</h3><p>${esc(BR.net.ssid)}${BR.net.pass?'<br>Clave: '+esc(BR.net.pass):''}</p></div>`:''}
+  ${Array.from({length:ev.judges},(_,i)=>`<div class="qrc"><div class="qrn">${w?2:i+1}</div><div class="qrw">${qrBox(judgeURL(i+1),'QR del juez '+(i+1))}</div><h3>${esc(slotName(i+1))}</h3></div>`).join('')}</div>`}
+function printCards(){const w=window.open('','print');if(!w){toast('Permite ventanas emergentes para imprimir');return}
+  const wi=wifiQR();
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Tarjetas de jueces</title><style>body{font-family:system-ui,sans-serif;margin:0}.c{display:inline-block;width:46%;margin:2%;border:3px solid #000;border-radius:8px;padding:12px;box-sizing:border-box;text-align:center;page-break-inside:avoid;vertical-align:top}.q svg{width:100%;max-width:220px}h2{margin:6px 0;font-size:22px}p{margin:4px 0;font-size:14px}</style></head><body>`+
+   Array.from({length:ev.judges},(_,i)=>`<div class="c"><h2>${esc(ev.title)}</h2>${wi?`<p><b>1.</b> Wifi: ${esc(BR.net.ssid)}${BR.net.pass?' · Clave: '+esc(BR.net.pass):''}</p><div class="q">${qrBox(wi)}</div>`:''}<p><b>${wi?'2.':''}</b> ${esc(slotName(i+1))}</p><div class="q">${qrBox(judgeURL(i+1))}</div></div>`).join('')+`</body></html>`);
+  w.document.close();setTimeout(()=>{try{w.print()}catch(e){}},400)}
 function renderAdmin(){
   const el=$('#v-admin');
   if(!adminPin){
@@ -542,9 +604,7 @@ function renderAdmin(){
   }
   if(document.activeElement?.closest?.('#sf')==null){$('#st').value=ev.title;$('#sj').value=String(ev.judges);$('#sx').checked=ev.allowTie}
   $('#a-note').innerHTML=!ready?'<div class="note">Conectando…</div>':!online?'<div class="note">Sin conexión con el servidor. Revisa que el programa siga abierto en el computador servidor.</div>':'';
-  const host=location.hostname==='localhost'||location.hostname==='127.0.0.1';const port=location.port?':'+location.port:'';
-  const urls=host?(info&&info.ips||[]).map(ip=>'http://'+ip+port+'/#juez'):[location.origin+'/#juez'];
-  $('#a-conn').innerHTML=`<h2 style="font-size:20px;margin-bottom:6px">Conexión de los jueces</h2><p class="small" style="margin:0 0 8px">Los celulares deben estar en la <b>misma wifi</b> que este computador. Abren:</p>${urls.length?urls.map(u=>`<div class="big" style="font-size:clamp(20px,3vw,30px);word-break:break-all">${esc(u)}</div>`).join(''):'<p class="small"><b>No se detectó una red.</b> Conecta este computador a la wifi del evento o activa su hotspot, y vuelve a abrir el programa.</p>'}${info&&info.pins?`<p style="margin:8px 0 0">PIN de jueces: <b class="big" style="font-size:26px">${esc(info.pins.juez)}</b></p><button type="button" id="shut" style="margin-top:12px">Apagar app</button>`:'<p class="small" style="margin:8px 0 0">El PIN de jueces aparece en la ventana del programa.</p>'}`;
+  renderConn();
   if(!aTab)aTab=store.get('bk-tab')||'control';
   el.dataset.tab=aTab;el.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===aTab));
   renderManual();
@@ -603,14 +663,14 @@ document.addEventListener('click',e=>{
   if(t.id==='fsb'){const d=document.documentElement;(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen?.())?.catch?.(()=>toast('Usa la pantalla completa del navegador (F11)'));return}
   if(t.id==='jll'){jLl=true;render();scrollTo(0,0);return}
   if(t.id==='jback'){jLl=false;render();scrollTo(0,0);return}
-  if(t.id==='jout'){judgeName='';store.set('bk-judge','');$('#v-judge').innerHTML='';render();return}
+  if(t.id==='jout'){judgeSlot=0;store.set('bk-slot','');judgeName='';store.set('bk-judge','');$('#v-judge').innerHTML='';render();return}
   if(t.dataset.p){castVote(t.dataset.p);return}
   if(t.dataset.up){upT=t.dataset.up.split('|');const f=$('#upf');f.value='';f.click();return}
   if(t.dataset.show){show(t.dataset.show);return}
   if(t.dataset.del){const id=t.dataset.del;if(delArm!==id){delArm=id;renderAdmin();setTimeout(()=>{if(delArm===id){delArm=null;renderAdmin()}},3000);return}
     delArm=null;const cur=ev.current===id;if(photos[id]){const o={...photos};delete o[id];photos=o;putPhoto(id,null)}saveEv({battles:ev.battles.filter(x=>x.id!==id),...(cur?{current:null,phase:'wait',key:''}:{})});return}
   const a=t.dataset.a,b=curB();if(!a||!b)return;
-  if(a==='open'){const fresh=ev.phase==='reveal'||!ev.key;saveEv({phase:'vote',bk:false,key:fresh?newKey(b.id):ev.key,battles:ev.battles.map(x=>x.id===b.id?{...x,winner:null,score:''}:x)})}
+  if(a==='open'){const fresh=ev.phase==='reveal'||!ev.key;saveEv({phase:'vote',bk:false,qr:false,key:fresh?newKey(b.id):ev.key,battles:ev.battles.map(x=>x.id===b.id?{...x,winner:null,score:''}:x)})}
   if(a==='reveal'){const r=tally(curVotes());let bs=ev.battles.map(x=>x.id===b.id?{...x,winner:r.w,score:r.a+'–'+r.b+(r.t?' ('+r.t+' E)':'')}:x);const A=advance(bs,b,r.w);saveEv({phase:'reveal',battles:A.bs,adv:A.adv||(r.w!=='t'&&b.r!=null&&!nextOf(bs,b)?{id:'',s:'a',name:r.w==='a'?b.a:b.b,round:''}:null)})}
   if(a==='bk'){saveEv({bk:!ev.bk})}
   if(a==='reset'){saveEv({phase:'vote',bk:false,key:newKey(b.id),battles:ev.battles.map(x=>x.id===b.id?{...x,winner:null,score:''}:x)});toast('Votos borrados, votación abierta de nuevo')}
@@ -652,6 +712,16 @@ document.addEventListener('submit',e=>{
   if(f.id==='sf'){saveEv({title:$('#st').value.trim()||DEF.title,judges:+$('#sj').value,allowTie:$('#sx').checked});document.activeElement?.blur?.();toast('Evento guardado')}
 });
 window.addEventListener('hashchange',route);
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.id==='cx-save'){BR={...BR,net:{ssid:$('#cx-ssid').value.trim(),pass:$('#cx-pass').value}};delete $('#a-conn').dataset.netDirty;saveBrand();connSig='';renderConn()}
+  if(t.id==='cx-scr'){saveEv({qr:!ev.qr})}
+  if(t.id==='cx-print'){printCards()}
+});
+document.addEventListener('input',e=>{if(e.target.id==='cx-ssid'||e.target.id==='cx-pass')$('#a-conn').dataset.netDirty='1'});
+document.addEventListener('change',e=>{
+  if(e.target.id==='cx-n'){saveEv({judges:+e.target.value})}
+  const jn=e.target.dataset&&e.target.dataset.jn;if(jn){const a=Array.from({length:9},(_,i)=>(ev.jn&&ev.jn[i])||'');a[+jn-1]=e.target.value.trim().slice(0,30);saveEv({jn:a});connSig=''}
+});
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.id==='scedit'||t.id==='scdone'){scrEdit=!scrEdit&&t.id==='scedit';if(t.id==='scdone')scrEdit=false;lastScreenSig='';renderScreen();if(!scrEdit)toast('Diseño de pantalla guardado')}
   if(t.dataset.sz){const k=t.dataset.sz,z=Math.round(Math.max(.3,Math.min(4,((BR.sz&&BR.sz[k])||1)+(+t.dataset.d)*.1))*100)/100;BR={...BR,sz:{...BR.sz,[k]:z}};applyPos();savePosSoon();return}
