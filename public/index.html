@@ -566,7 +566,9 @@ function renderAdmin(){
     </div>
     <div style="display:grid;gap:18px;align-content:start">
       <div class="card"><h2>Así van las llaves</h2><div class="bk bkj" id="mkbk"></div>
-        <button type="button" data-a="bk" style="width:100%;margin-top:10px" id="mkbtn">Mostrar llaves en pantalla</button></div>
+        <button type="button" data-a="bk" style="width:100%;margin-top:10px" id="mkbtn">Mostrar llaves en pantalla</button>
+        <button type="button" id="mkreset" style="width:100%;margin-top:10px">Dejar llaves en cero</button>
+        <p class="small muted" style="margin:6px 0 0">Borra todas las batallas, votos y resultados. La lista de competidores y sus fotos se mantienen.</p></div>
       <form class="card" id="kf"><h2>Generar llaves</h2>
         <label>Competidores, uno por línea (en orden de siembra)<textarea id="kn" rows="7" placeholder="Bboy Kairo&#10;Bgirl Nina&#10;Bboy Zeta&#10;Bgirl Mora"></textarea></label>
         <p class="muted small" style="margin:6px 0 0">Con 4, 8, 16 o 32 queda completo. Si faltan, se agregan pases directos. El ganador de cada batalla avanza solo a la siguiente ronda.</p>
@@ -716,6 +718,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(t.id==='cx-save'){BR={...BR,net:{ssid:$('#cx-ssid').value.trim(),pass:$('#cx-pass').value}};delete $('#a-conn').dataset.netDirty;saveBrand();connSig='';renderConn()}
   if(t.id==='cx-scr'){saveEv({qr:!ev.qr})}
   if(t.id==='cx-print'){printCards()}
+  if(t.id==='mkreset'){
+    if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='¿Seguro? Se borran todas las batallas. Toca otra vez';setTimeout(()=>{if(t.isConnected){t.dataset.arm='';t.textContent='Dejar llaves en cero'}},4000);return}
+    t.dataset.arm='';t.textContent='Dejar llaves en cero';
+    for(const id of Object.keys(photos))if(!id.startsWith('p-')){const o={...photos};delete o[id];photos=o;putPhoto(id,null)}
+    votes={};api('/api/clear-votes',{pin:adminPin}).catch(()=>{});
+    saveEv({battles:[],current:null,phase:'wait',key:'',bk:false,adv:null,qr:false});lastScreenSig='';toast('Llaves en cero. Los competidores se mantienen')}
 });
 document.addEventListener('input',e=>{if(e.target.id==='cx-ssid'||e.target.id==='cx-pass')$('#a-conn').dataset.netDirty='1'});
 document.addEventListener('change',e=>{
