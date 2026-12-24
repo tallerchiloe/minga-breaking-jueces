@@ -530,7 +530,7 @@ function renderManual(){
   const rounds=[...new Set(ev.battles.map(x=>x.round).filter(Boolean).concat(['Ronda 1','Ronda 2','Octavos de final','Cuartos de final','Semifinal','Final','Exhibición']))];
   $('#rlist').innerHTML=rounds.map(r=>`<option value="${esc(r)}">`).join('');
   const bk=$('#mkbk');if(bk)bk.innerHTML=ev.battles.length?bracketHTML():'<p class="small muted">Las batallas que armes aparecen aquí.</p>';
-  const mb=$('#mkbtn');if(mb)mb.textContent=ev.bk?'Volver a la batalla en pantalla':'Mostrar llaves en pantalla';
+  const mb=$('#mkbtn');if(mb)mb.textContent=ev.bk&&!ev.show&&!ev.qr?'Volver a la batalla en pantalla':'Mostrar llaves en pantalla';
 }
 function addBattle(round,a,b){const id='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
   const nb={id,round,a,b,winner:null,score:''};const p={battles:[...ev.battles,nb]};
@@ -557,7 +557,7 @@ function renderConn(){const c=$('#a-conn');if(!c)return;
   const ae=document.activeElement;
   if(ae!==$('#cx-ssid')&&ae!==$('#cx-pass')&&!c.dataset.netDirty){$('#cx-ssid').value=BR.net.ssid;$('#cx-pass').value=BR.net.pass}
   if(ae!==$('#cx-n'))$('#cx-n').value=String(ev.judges);
-  $('#cx-scr').textContent=ev.qr?'Quitar los QR de la pantalla':'Mostrar los QR en la pantalla';
+  $('#cx-scr').textContent=ev.qr&&!ev.show?'Quitar los QR de la pantalla':'Mostrar los QR en la pantalla';
   const base=baseURL(),sig=JSON.stringify([base,pinJ(),ev.judges,ev.jn,BR.net]);
   $('#cx-warn').innerHTML=base?'':'<b>No se detectó la red.</b> Conecta este computador al router o a la wifi del evento y vuelve a abrir la app.';
   if(sig===connSig&&!(ae&&ae.closest&&ae.closest('#cx-list')))return;
@@ -737,7 +737,7 @@ function renderAdmin(){
         <button class="rv" data-a="reveal" ${ev.phase!=='vote'||!vs.length?'disabled':''}>Mostrar ganador (${vs.length}/${ev.judges})</button>
         <button data-a="reset" ${!vs.length?'disabled':''}>Borrar votos</button>
         <button data-a="next">Siguiente batalla</button>
-        <button data-a="bk" style="grid-column:1/-1">${ev.bk?'Volver a la batalla en pantalla':'Mostrar llaves en pantalla'}</button>
+        <button data-a="bk" style="grid-column:1/-1">${ev.bk&&!ev.show&&!ev.qr?'Volver a la batalla en pantalla':'Mostrar llaves en pantalla'}</button>
       </div>
       <ul class="jl">${vs.map(([,v])=>`<li><span>${esc(v.name)}</span><span>${v.pick==='a'?'<b style="color:var(--redt)">'+esc(BR.na)+'</b>':v.pick==='b'?'<b style="color:var(--bluet)">'+esc(BR.nb)+'</b>':'Empate'}</span></li>`).join('')||'<li class="muted">Sin votos todavía</li>'}</ul>
       ${ev.phase==='reveal'?`<p style="margin:12px 0 0;font-weight:700">Resultado ${t.a}–${t.b}: ${t.w==='t'?'Empate':esc(t.w==='a'?b.a:b.b)}</p>`:''}
@@ -748,7 +748,7 @@ function renderAdmin(){
 }
 
 /* ---------- acciones ---------- */
-function show(id){saveEv({current:id,phase:'wait',key:newKey(id),bk:false,show:null})}
+function show(id){saveEv({current:id,phase:'wait',key:newKey(id),bk:false,qr:false,show:null})}
 const RN=['Final','Semifinal','Cuartos de final','Octavos de final','Dieciseisavos'];
 function nextOf(bs,x){return x.r==null?null:bs.find(y=>y.g===x.g&&y.r===x.r+1&&y.m===Math.floor(x.m/2))||null}
 function advance(bs,x,w){
@@ -788,11 +788,12 @@ document.addEventListener('click',e=>{
   if(t.dataset.show){show(t.dataset.show);return}
   if(t.dataset.del){const id=t.dataset.del;if(delArm!==id){delArm=id;renderAdmin();setTimeout(()=>{if(delArm===id){delArm=null;renderAdmin()}},3000);return}
     delArm=null;const cur=ev.current===id;if(photos[id]){const o={...photos};delete o[id];photos=o;putPhoto(id,null)}saveEv({battles:ev.battles.filter(x=>x.id!==id),...(cur?{current:null,phase:'wait',key:''}:{})});return}
-  const a=t.dataset.a,b=curB();if(!a||!b)return;
+  const a=t.dataset.a,b=curB();
+  if(a==='bk'){const on=ev.bk&&!ev.show&&!ev.qr;saveEv(on?{bk:false}:{bk:true,show:null,qr:false});return}
+  if(!a||!b)return;
   if(a==='open'){const fresh=ev.phase==='reveal'||!ev.key;saveEv({phase:'vote',bk:false,qr:false,show:null,key:fresh?newKey(b.id):ev.key,battles:ev.battles.map(x=>x.id===b.id?{...x,winner:null,score:''}:x)})}
-  if(a==='reveal'){const r=tally(curVotes());let bs=ev.battles.map(x=>x.id===b.id?{...x,winner:r.w,score:r.a+'–'+r.b+(r.t?' ('+r.t+' E)':'')}:x);const A=advance(bs,b,r.w);saveEv({phase:'reveal',battles:A.bs,adv:A.adv||(r.w!=='t'&&b.r!=null&&!nextOf(bs,b)?{id:'',s:'a',name:r.w==='a'?b.a:b.b,round:''}:null)})}
-  if(a==='bk'){saveEv({bk:!ev.bk})}
-  if(a==='reset'){saveEv({phase:'vote',bk:false,key:newKey(b.id),battles:ev.battles.map(x=>x.id===b.id?{...x,winner:null,score:''}:x)});toast('Votos borrados, votación abierta de nuevo')}
+  if(a==='reveal'){const r=tally(curVotes());let bs=ev.battles.map(x=>x.id===b.id?{...x,winner:r.w,score:r.a+'–'+r.b+(r.t?' ('+r.t+' E)':'')}:x);const A=advance(bs,b,r.w);saveEv({phase:'reveal',show:null,qr:false,battles:A.bs,adv:A.adv||(r.w!=='t'&&b.r!=null&&!nextOf(bs,b)?{id:'',s:'a',name:r.w==='a'?b.a:b.b,round:''}:null)})}
+  if(a==='reset'){saveEv({phase:'vote',bk:false,qr:false,show:null,key:newKey(b.id),battles:ev.battles.map(x=>x.id===b.id?{...x,winner:null,score:''}:x)});toast('Votos borrados, votación abierta de nuevo')}
   if(a==='next'){const i=ev.battles.findIndex(x=>x.id===b.id);const ok=x=>!x.winner&&x.a&&x.b;const nx=ev.battles.slice(i+1).find(ok)||ev.battles.find(x=>ok(x)&&x.id!==b.id);if(nx)show(nx.id);else{saveEv({current:null,phase:'wait',key:''});toast('No quedan batallas pendientes')}}
 });
 document.addEventListener('input',e=>{if(!e.target.closest('#bf'))return;brandDirty=true;BR=readBrandForm();lastScreenSig='';applyBrand()});
@@ -858,7 +859,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('#mon-sz,#mon-min
 document.addEventListener('change',e=>{if(e.target.id==='mm-file')uploadFiles(e.target.files)});
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.id==='cx-save'){BR={...BR,net:{ssid:$('#cx-ssid').value.trim(),pass:$('#cx-pass').value}};delete $('#a-conn').dataset.netDirty;saveBrand();connSig='';renderConn()}
-  if(t.id==='cx-scr'){saveEv({qr:!ev.qr})}
+  if(t.id==='cx-scr'){saveEv(ev.qr&&!ev.show?{qr:false}:{qr:true,bk:false,show:null})}
   if(t.id==='cx-print'){printCards()}
   if(t.id==='mkreset'){
     if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='¿Seguro? Se borran todas las batallas. Toca otra vez';setTimeout(()=>{if(t.isConnected){t.dataset.arm='';t.textContent='Dejar llaves en cero'}},4000);return}
