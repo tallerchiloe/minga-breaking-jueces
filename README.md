@@ -71,6 +71,7 @@ En la **Mesa de control → Multimedia**:
 - Videos y música: **Pausar / Reproducir**, **Desde el inicio**, **Sonido** y **Repetir**.
 - **Mensaje del animador**: escribe un texto (receso, próxima batalla, auspiciadores) y sale gigante con el logo.
 - **Monitor**: en Batalla en vivo, Llaves a mano y Multimedia aparece abajo a la derecha un mini monitor con lo que se ve en la pantalla (sin sonido). Botón **Grande/Chico** y **—** para minimizarlo.
+- **Competidores en pantalla**: botón en Batalla en vivo, Llaves a mano y Multimedia. Muestra a todos con su foto; los eliminados salen en gris.
 - **Pantalla en negro** y **Volver a la batalla**. Al poner una batalla o abrir la votación, la pantalla vuelve sola a la batalla.
 
 ## Personalizar para otro evento

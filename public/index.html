@@ -310,6 +310,23 @@ input,select,textarea{border:2.5px solid var(--hard);border-radius:6px}
 .monb iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0;pointer-events:none}
 #mon-open{position:fixed;right:16px;bottom:16px;z-index:60;min-height:40px;padding:6px 14px;background:#111;color:#fff;border:0;border-radius:6px;box-shadow:4px 4px 0 var(--acc);font-weight:800}
 body.hasmon #v-admin{padding-bottom:230px}body.monbig #v-admin{padding-bottom:340px}
+.mshow.clear{background:transparent}
+.ros{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr;gap:2.4vh;padding:3vh 3.5vw 5vh}
+.ros-h{display:flex;align-items:center;justify-content:center;gap:2vw}
+.ros-h .lg{height:11vh;width:auto}
+.ros-t{font-family:Anton,sans-serif;text-transform:uppercase;font-size:clamp(30px,6.4vh,72px);background:var(--hard,#111);color:#fff;padding:.05em .45em;transform:rotate(-2deg);box-shadow:.12em .12em 0 var(--acc)}
+.ros-n{font-family:Anton,sans-serif;font-size:clamp(22px,4.6vh,52px);background:var(--acc);color:#111;border:3px solid #111;border-radius:999px;min-width:1.8em;text-align:center;padding:0 .35em;transform:rotate(3deg)}
+.ros-g{display:flex;flex-wrap:wrap;justify-content:center;align-content:stretch;gap:1.6vh 1.2vw;min-height:0}
+.ros-g>.ros-i{width:calc((100% - (var(--c) - 1) * 1.2vw) / var(--c));height:calc((100% - (var(--r) - 1) * 1.6vh) / var(--r))}
+.ros-i{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;background:#fff;border:3px solid #111;border-radius:8px;box-shadow:.5vh .5vh 0 #111;overflow:hidden;min-height:0}
+.ros-i:nth-child(odd){transform:rotate(-1deg)}.ros-i:nth-child(even){transform:rotate(1deg)}
+.ros-p{min-height:0;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(160deg,var(--red),var(--blue));overflow:hidden}
+.ros-p img{height:100%;width:100%;object-fit:contain;object-position:bottom}
+.ros-p .ros-s{height:90%;aspect-ratio:1;color:rgba(255,255,255,.95)}
+.ros-nm{font-family:Anton,sans-serif;text-transform:uppercase;text-align:center;font-size:calc(min(8vh / var(--r), 9.5vw / var(--c)) + 8px);line-height:1.05;padding:.25em .3em;color:#111;overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ros-i.out{filter:grayscale(1);opacity:.55}
+.ros-tag{position:absolute;top:8%;left:50%;translate:-50% 0;rotate:-8deg;background:#111;color:#fff;font:800 clamp(9px,1.4vh,15px)/1 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.4em .7em}
+.ros-e{grid-column:1/-1;text-align:center;font-family:Anton,sans-serif;font-size:5vh;text-transform:uppercase}
 html.mini #v-screen .fs,html.mini #v-screen .back,html.mini #toast{display:none!important}
 #v-screen.editing .szc{display:flex;gap:4px;position:absolute;left:24px;top:-14px;z-index:5}
 #v-screen.editing .szc button{min-height:30px;height:30px;padding:0 9px;border-radius:999px;background:#fff;color:#111;border:2px solid #111;font-size:13px;line-height:1;box-shadow:none;letter-spacing:0;text-transform:none}
@@ -328,7 +345,7 @@ const MINI=new URLSearchParams(location.search).has('mini');if(MINI)document.doc
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let judgeName=store.get('bk-judge')||'';
 
-function normShow(s){if(!s||typeof s!=='object'||!['media','text','black'].includes(s.kind))return null;
+function normShow(s){if(!s||typeof s!=='object'||!['media','text','black','roster'].includes(s.kind))return null;
   return {kind:s.kind,id:String(s.id||'').slice(0,160),page:Math.max(1,parseInt(s.page)||1),tok:+s.tok||0,play:s.play!==false,mute:!!s.mute,loop:!!s.loop,text:String(s.text||'').slice(0,400),tsize:[1,2,3].includes(+s.tsize)?+s.tsize:2}}
 function norm(d){
   d=d&&typeof d==='object'?d:{};
@@ -424,6 +441,7 @@ function render(){
   if(h==='pantalla')renderScreen();else if(h==='juez')renderJudge();else if(h==='admin')renderAdmin();
   applyBrand();if(h==='admin')fillBrandForm();
   updMon();
+  const ro=ev.show&&ev.show.kind==='roster';document.querySelectorAll('#v-admin [data-roster]').forEach(x=>{if(!x.closest('#mm-now'))x.textContent=ro?'Quitar competidores de la pantalla':'Mostrar competidores en pantalla'});
 }
 
 let scrEdit=false;
@@ -584,15 +602,16 @@ function renderMedia(){const now=$('#mm-now');if(!now)return;
   const sig=JSON.stringify([s,m&&m.id,media.length]);
   if(sig!==mmPrev){mmPrev=sig;
     let body;
-    if(!s)body=`<p style="margin:0 0 12px">La pantalla está mostrando <b>la batalla</b>. Elige un archivo de la lista o escribe un mensaje para mostrarlo.</p><button type="button" data-mm="black" style="width:100%">Pantalla en negro</button>`;
+    if(!s)body=`<p style="margin:0 0 12px">La pantalla está mostrando <b>la batalla</b>. Elige un archivo de la lista o escribe un mensaje para mostrarlo.</p><div class="acts"><button type="button" data-roster>Competidores en pantalla</button><button type="button" data-mm="black">Pantalla en negro</button></div>`;
     else{
-      const what=s.kind==='black'?'Pantalla en negro':s.kind==='text'?'Mensaje: “'+esc(s.text)+'”':m?esc(m.name):'Archivo no disponible';
+      const what=s.kind==='roster'?'Lista de competidores':s.kind==='black'?'Pantalla en negro':s.kind==='text'?'Mensaje: “'+esc(s.text)+'”':m?esc(m.name):'Archivo no disponible';
       const vid=m&&(m.kind==='video'||m.kind==='audio');
       body=`<div class="mmnow">${m?`<div class="mmth">${mThumb(m)}</div>`:''}<div><div class="small muted">En pantalla ahora</div><div style="font-weight:800;word-break:break-word">${what}</div>${m&&m.kind==='pdf'?`<div class="small">Página ${s.page}</div>`:''}</div></div>
       <div class="acts" style="margin-top:12px">
         ${m?`<button type="button" data-mm="prev">◀ Anterior</button><button type="button" data-mm="next">Siguiente ▶</button>`:''}
         ${m&&m.kind==='pdf'?`<button type="button" data-mm="pgp">◀ Página</button><button type="button" data-mm="pgn">Página ▶</button>`:''}
         ${vid?`<button type="button" data-mm="play">${s.play?'Pausar':'Reproducir'}</button><button type="button" data-mm="restart">Desde el inicio</button><button type="button" data-mm="mute">Sonido: ${s.mute?'apagado':'encendido'}</button><button type="button" data-mm="loop">Repetir: ${s.loop?'sí':'no'}</button>`:''}
+        ${s.kind!=='roster'?`<button type="button" data-roster>Competidores en pantalla</button>`:''}
         ${s.kind!=='black'?`<button type="button" data-mm="black">Pantalla en negro</button>`:''}
         <button type="button" class="go" data-mm="back" style="grid-column:1/-1">Volver a la batalla</button></div>`}
     now.innerHTML='<h2>En pantalla</h2>'+body;
@@ -607,19 +626,26 @@ function uploadFiles(files){const list=[...files];if(!list.length)return;let i=0
     x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(_){}if(x.status!==200)toast(j.error||'No se pudo subir '+f.name);next()};
     x.onerror=()=>{toast('Se cortó la conexión al subir '+f.name);next()};x.send(f)};
   next()}
+function rosterNames(){const out=[...ev.roster];for(const x of ev.battles)for(const n of [x.a,x.b])if(n&&!out.includes(n))out.push(n);return out}
+function rosterHTML(){const st=standing(),ns=rosterNames(),n=ns.length;
+  const cols=n<=4?Math.max(n,1):n<=8?4:n<=12?6:n<=18?6:n<=24?8:n<=40?10:12,rows=Math.max(1,Math.ceil(n/cols));
+  return `<div class="ros" style="--c:${cols};--r:${rows}"><div class="ros-h"><img class="lg" src="logo.png" alt=""><span class="ros-t">${esc(BR.tx&&BR.tx.roster?BR.tx.roster:'Competidores')}</span><span class="ros-n">${n}</span></div>
+  <div class="ros-g">${ns.map(x=>{const s=st[x]||{w:0,l:0},u=cpic(x);return `<div class="ros-i${s.l?' out':''}"><div class="ros-p">${u?`<img class="cut" src="${esc(u)}" alt="">`:silH('ros-s')}</div><div class="ros-nm">${esc(x)}</div>${s.l?'<span class="ros-tag">Eliminado</span>':''}</div>`}).join('')||'<p class="ros-e">Todavía no hay competidores</p>'}</div></div>`}
+function toggleRoster(){saveEv(ev.show&&ev.show.kind==='roster'?{show:null}:{show:{kind:'roster'},bk:false,qr:false})}
 function renderShow(){const sc=$('#v-screen'),s=ev.show,m=s.kind==='media'?media.find(x=>x.id===s.id):null;
-  const key=JSON.stringify([s.kind,s.id,s.page,s.text,s.tsize,s.tok,m&&m.kind,scrEdit,!!adminPin]);
+  const key=JSON.stringify([s.kind,s.id,s.page,s.text,s.tsize,s.tok,m&&m.kind,scrEdit,!!adminPin,s.kind==='roster'?[rosterNames(),photoV,ev.battles.map(x=>x.winner),BR.tx&&BR.tx.roster]:0]);
   const ctl=`<button class="fs" id="fsb">Pantalla completa</button><a class="back" href="#">Menú</a>`;
   if(sc.dataset.showKey!==key){sc.dataset.showKey=key;lastScreenSig='';
     let inner='';
     if(s.kind==='black')inner='';
+    else if(s.kind==='roster')inner=rosterHTML();
     else if(s.kind==='text')inner=`<div class="mtext s${s.tsize}"><img class="lg" src="logo.png" alt=""><div>${esc(s.text)}</div></div>`;
     else if(!m)inner='';
     else if(m.kind==='image')inner=`<img class="mfull" src="${mURL(m.id)}" alt="">`;
     else if(m.kind==='video')inner=`<video class="mfull" id="mvid" src="${mURL(m.id)}" playsinline></video>`;
     else if(m.kind==='audio')inner=`<div class="mtext s2"><img class="lg" src="logo.png" alt=""><div>♪ ${esc(m.name.replace(/\.[^.]+$/,''))}</div></div><audio id="mvid" src="${mURL(m.id)}"></audio>`;
     else if(m.kind==='pdf')inner=`<iframe class="mfull" src="${mURL(m.id)}#page=${s.page}&toolbar=0&navpanes=0&scrollbar=0&view=Fit" title="Diapositivas"></iframe>`;
-    sc.innerHTML=`<div class="mshow${s.kind==='text'||(m&&m.kind==='audio')?' soft':''}">${inner}</div>${ctl}`;
+    sc.innerHTML=`<div class="mshow${s.kind==='roster'?' clear':s.kind==='text'||(m&&m.kind==='audio')?' soft':''}">${inner}</div>${ctl}`;
   }
   const v=$('#mvid');if(v){v.muted=s.mute||MINI;v.loop=s.loop;
     if(s.play){if(v.paused){const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(()=>{});if(!MINI)toast('El video partió sin sonido: haz clic una vez en esta ventana para activarlo')})}}
@@ -665,6 +691,7 @@ function renderAdmin(){
     <div style="display:grid;gap:18px;align-content:start">
       <div class="card"><h2>Así van las llaves</h2><div class="bk bkj" id="mkbk"></div>
         <button type="button" data-a="bk" style="width:100%;margin-top:10px" id="mkbtn">Mostrar llaves en pantalla</button>
+        <button type="button" data-roster style="width:100%;margin-top:10px">Mostrar competidores en pantalla</button>
         <button type="button" id="mkreset" style="width:100%;margin-top:10px">Dejar llaves en cero</button>
         <p class="small muted" style="margin:6px 0 0">Borra todas las batallas, votos y resultados. La lista de competidores y sus fotos se mantienen.</p></div>
       <form class="card" id="kf"><h2>Generar llaves</h2>
@@ -738,6 +765,7 @@ function renderAdmin(){
         <button data-a="reset" ${!vs.length?'disabled':''}>Borrar votos</button>
         <button data-a="next">Siguiente batalla</button>
         <button data-a="bk" style="grid-column:1/-1">${ev.bk&&!ev.show&&!ev.qr?'Volver a la batalla en pantalla':'Mostrar llaves en pantalla'}</button>
+        <button type="button" data-roster style="grid-column:1/-1">Mostrar competidores en pantalla</button>
       </div>
       <ul class="jl">${vs.map(([,v])=>`<li><span>${esc(v.name)}</span><span>${v.pick==='a'?'<b style="color:var(--redt)">'+esc(BR.na)+'</b>':v.pick==='b'?'<b style="color:var(--bluet)">'+esc(BR.nb)+'</b>':'Empate'}</span></li>`).join('')||'<li class="muted">Sin votos todavía</li>'}</ul>
       ${ev.phase==='reveal'?`<p style="margin:12px 0 0;font-weight:700">Resultado ${t.a}–${t.b}: ${t.w==='t'?'Empate':esc(t.w==='a'?b.a:b.b)}</p>`:''}
@@ -851,6 +879,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(mm==='pgp')setShow({page:Math.max(1,ev.show.page-1)});
   if(mm==='next'||mm==='prev'){const i=media.findIndex(x=>x.id===ev.show.id);if(i<0||!media.length)return;const n=media[(i+(mm==='next'?1:-1)+media.length)%media.length];showMedia(n.id)}
 });
+document.addEventListener('click',e=>{const r=e.target.closest('[data-roster]');if(r){toggleRoster();return}});
 document.addEventListener('click',e=>{const t=e.target.closest('#mon-sz,#mon-min,#mon-open');if(!t)return;
   if(t.id==='mon-sz')store.set('bk-mon-big',store.get('bk-mon-big')==='1'?'0':'1');
   if(t.id==='mon-min')store.set('bk-mon-min','1');
