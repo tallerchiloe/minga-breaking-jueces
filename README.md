@@ -64,6 +64,14 @@ Las batallas se juegan igual que siempre desde la pestaña **Batalla en vivo**.
 
 **Fotos con contorno:** sube cada foto como **PNG con el fondo quitado** (solo la persona, del pecho hacia arriba). La app la muestra recortada con un borde blanco. Para quitar el fondo: en iPhone, mantén el dedo sobre la persona en la foto y elige *Copiar* o *Compartir*; en Samsung, *Extraer objeto*; o usa Canva o remove.bg. Mientras no tenga foto, cada competidor aparece con una silueta con signo de interrogación.
 
+## Multimedia (animador, diapositivas, videos)
+En la **Mesa de control → Multimedia**:
+- **Subir archivos**: imágenes (JPG, PNG, GIF), videos (MP4, WEBM, MOV), música (MP3, WAV) y diapositivas en **PDF**. Un PowerPoint se pasa a PDF con *Archivo → Exportar → PDF*. Se guardan en la carpeta `media/` y no necesitan internet.
+- **Mostrar**: el archivo ocupa toda la pantalla. Con **Anterior / Siguiente** pasas por la lista; en un PDF, **Página ◀ ▶** cambia de diapositiva.
+- Videos y música: **Pausar / Reproducir**, **Desde el inicio**, **Sonido** y **Repetir**.
+- **Mensaje del animador**: escribe un texto (receso, próxima batalla, auspiciadores) y sale gigante con el logo.
+- **Pantalla en negro** y **Volver a la batalla**. Al poner una batalla o abrir la votación, la pantalla vuelve sola a la batalla.
+
 ## Personalizar para otro evento
 
 En la Mesa de control, pestaña **Ajustes**, la tarjeta **Personalización** permite cambiar, sin tocar código:

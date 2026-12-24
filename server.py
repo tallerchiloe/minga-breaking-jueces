@@ -8,7 +8,8 @@ Uso:  python server.py            (o doble clic en "Iniciar Windows.bat" / "Inic
 
 Solo usa la libreria estandar de Python 3.8+. No necesita instalar nada.
 """
-import json, os, random, socket, subprocess, sys, threading, time, webbrowser, argparse
+import json, os, random, re, socket, subprocess, sys, threading, time, webbrowser, argparse
+from urllib.parse import unquote
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 
@@ -21,7 +22,15 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 PUBLIC = os.path.join(BASE, "public")
 DATA = os.path.join(BASE, "data.json")
 MAX_BODY = 3 * 1024 * 1024
-TYPES = {".html": "text/html; charset=utf-8", ".png": "image/png", ".ttf": "font/ttf",
+MEDIA = os.path.join(BASE, "media")
+MAX_MEDIA = 2 * 1024 * 1024 * 1024
+MEDIA_KINDS = {".jpg": "image", ".jpeg": "image", ".png": "image", ".gif": "image", ".webp": "image",
+               ".mp4": "video", ".webm": "video", ".mov": "video", ".m4v": "video", ".pdf": "pdf",
+               ".mp3": "audio", ".wav": "audio", ".m4a": "audio", ".ogg": "audio"}
+TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp",
+         ".mp4": "video/mp4", ".webm": "video/webm", ".mov": "video/quicktime", ".m4v": "video/mp4", ".pdf": "application/pdf",
+         ".mp3": "audio/mpeg", ".wav": "audio/wav", ".m4a": "audio/mp4", ".ogg": "audio/ogg",
+         ".html": "text/html; charset=utf-8", ".png": "image/png", ".ttf": "font/ttf",
          ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
          ".ico": "image/x-icon", ".txt": "text/plain; charset=utf-8"}
 
@@ -31,7 +40,7 @@ except Exception:
     pass
 
 lock = threading.Condition()
-state = {"v": 1, "pv": 1, "bv": 1, "ev": None, "votes": {}, "photos": {}, "pins": {}, "brand": {}}
+state = {"v": 1, "pv": 1, "bv": 1, "mv": 1, "media": [], "ev": None, "votes": {}, "photos": {}, "pins": {}, "brand": {}}
 
 
 def load(reset=False):
@@ -39,7 +48,7 @@ def load(reset=False):
         try:
             with open(DATA, encoding="utf-8") as f:
                 d = json.load(f)
-            for k in ("ev", "votes", "photos", "pins", "shortcut", "brand"):
+            for k in ("ev", "votes", "photos", "pins", "shortcut", "brand", "media"):
                 if k in d:
                     state[k] = d[k]
         except Exception as e:
@@ -60,12 +69,14 @@ def load(reset=False):
 def save():
     tmp = DATA + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
-        json.dump({k: state.get(k) for k in ("ev", "votes", "photos", "pins", "shortcut", "brand")}, f, ensure_ascii=False)
+        json.dump({k: state.get(k) for k in ("ev", "votes", "photos", "pins", "shortcut", "brand", "media")}, f, ensure_ascii=False)
     os.replace(tmp, DATA)
 
 
-def bump(photos=False, brand=False):
+def bump(photos=False, brand=False, media=False):
     state["v"] += 1
+    if media:
+        state["mv"] += 1
     if photos:
         state["pv"] += 1
     if brand:
@@ -131,7 +142,7 @@ class H(BaseHTTPRequestHandler):
                 end = time.time() + 25
                 while state["v"] <= since and time.time() < end:
                     lock.wait(end - time.time())
-                out = {"v": state["v"], "pv": state["pv"], "bv": state["bv"], "ev": state["ev"], "votes": state["votes"]}
+                out = {"v": state["v"], "pv": state["pv"], "bv": state["bv"], "mv": state["mv"], "ev": state["ev"], "votes": state["votes"]}
             return self.send_json(out)
         if u.path == "/api/photos":
             with lock:
@@ -139,6 +150,11 @@ class H(BaseHTTPRequestHandler):
         if u.path == "/api/brand":
             with lock:
                 return self.send_json({"bv": state["bv"], "brand": state.get("brand") or {}})
+        if u.path == "/api/media":
+            with lock:
+                return self.send_json({"mv": state["mv"], "media": state["media"]})
+        if u.path.startswith("/media/"):
+            return self.send_media(unquote(u.path[7:]))
         if u.path == "/api/info":
             out = {"ips": local_ips(), "port": self.server.server_address[1]}
             if self.is_local():
@@ -160,8 +176,85 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def send_media(self, name):
+        if not re.fullmatch(r"[A-Za-z0-9._-]{1,140}", name or ""):
+            self.send_response(404); self.end_headers(); return
+        full = os.path.join(MEDIA, name)
+        if not os.path.isfile(full):
+            self.send_response(404); self.end_headers(); return
+        size = os.path.getsize(full)
+        start, end = 0, size - 1
+        rng = self.headers.get("Range")
+        m = re.match(r"bytes=(\d*)-(\d*)", rng or "")
+        if m and (m.group(1) or m.group(2)):
+            if m.group(1):
+                start = int(m.group(1)); end = int(m.group(2)) if m.group(2) else size - 1
+            else:
+                start = max(0, size - int(m.group(2)))
+            end = min(end, size - 1)
+            if start > end:
+                self.send_response(416); self.send_header("Content-Range", "bytes */%d" % size); self.end_headers(); return
+            self.send_response(206)
+            self.send_header("Content-Range", "bytes %d-%d/%d" % (start, end, size))
+        else:
+            self.send_response(200)
+        self.send_header("Content-Type", TYPES.get(os.path.splitext(full)[1].lower(), "application/octet-stream"))
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(end - start + 1))
+        self.send_header("Cache-Control", "no-cache")
+        self.end_headers()
+        try:
+            with open(full, "rb") as f:
+                f.seek(start)
+                left = end - start + 1
+                while left > 0:
+                    chunk = f.read(min(1024 * 1024, left))
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+                    left -= len(chunk)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            pass
+
+    def upload_media(self):
+        if self.headers.get("X-Pin", "") != state["pins"]["admin"]:
+            return self.send_json({"error": "PIN de organizador incorrecto"}, 403)
+        n = int(self.headers.get("Content-Length") or 0)
+        raw = unquote(self.headers.get("X-Name", "archivo"))
+        base, ext = os.path.splitext(raw)
+        ext = ext.lower()
+        kind = MEDIA_KINDS.get(ext)
+        if not kind:
+            return self.send_json({"error": "Formato no compatible. Usa JPG, PNG, MP4, MP3 o PDF (PowerPoint: Archivo > Exportar > PDF)."}, 415)
+        if n <= 0 or n > MAX_MEDIA:
+            return self.send_json({"error": "Archivo vacío o demasiado grande (máximo 2 GB)."}, 413)
+        os.makedirs(MEDIA, exist_ok=True)
+        safe = re.sub(r"[^A-Za-z0-9_-]+", "-", base).strip("-")[:60] or "archivo"
+        fid = "%s-%s%s" % (format(int(time.time() * 1000), "x"), safe, ext)
+        tmp = os.path.join(MEDIA, fid + ".part")
+        try:
+            with open(tmp, "wb") as f:
+                left = n
+                while left > 0:
+                    chunk = self.rfile.read(min(1024 * 1024, left))
+                    if not chunk:
+                        raise IOError("conexión cortada")
+                    f.write(chunk); left -= len(chunk)
+            os.replace(tmp, os.path.join(MEDIA, fid))
+        except Exception as e:
+            try: os.remove(tmp)
+            except OSError: pass
+            return self.send_json({"error": "No se pudo guardar el archivo (%s)" % e}, 500)
+        item = {"id": fid, "name": raw[:120], "kind": kind, "size": n, "t": int(time.time() * 1000)}
+        with lock:
+            state["media"].append(item)
+            bump(media=True)
+        return self.send_json({"ok": True, "item": item})
+
     def do_POST(self):
         u = urlparse(self.path)
+        if u.path == "/api/media-upload":
+            return self.upload_media()
         d = self.body()
         if not isinstance(d, dict):
             return self.send_json({"error": "datos inválidos"}, 400)
@@ -269,6 +362,29 @@ class H(BaseHTTPRequestHandler):
                 bump(brand=True)
                 return self.send_json({"ok": True})
 
+        if u.path == "/api/media-del":
+            if not is_admin:
+                return self.send_json({"error": "PIN de organizador incorrecto"}, 403)
+            mid = str(d.get("id", ""))
+            with lock:
+                state["media"] = [m for m in state["media"] if m.get("id") != mid]
+                bump(media=True)
+            if re.fullmatch(r"[A-Za-z0-9._-]{1,140}", mid):
+                try: os.remove(os.path.join(MEDIA, mid))
+                except OSError: pass
+            return self.send_json({"ok": True})
+
+        if u.path == "/api/media-order":
+            if not is_admin:
+                return self.send_json({"error": "PIN de organizador incorrecto"}, 403)
+            ids = d.get("ids")
+            if isinstance(ids, list):
+                with lock:
+                    by = {m["id"]: m for m in state["media"]}
+                    state["media"] = [by[i] for i in ids if i in by] + [m for m in state["media"] if m["id"] not in ids]
+                    bump(media=True)
+            return self.send_json({"ok": True})
+
         if u.path == "/api/shutdown":
             if not (is_admin and self.is_local()):
                 return self.send_json({"error": "Solo desde el computador servidor"}, 403)
@@ -299,7 +415,7 @@ def open_app(url):
         for exe in cands:
             if os.path.isfile(exe):
                 try:
-                    subprocess.Popen([exe, "--app=" + url, "--new-window"])
+                    subprocess.Popen([exe, "--app=" + url, "--new-window", "--autoplay-policy=no-user-gesture-required", "--user-data-dir=" + os.path.join(BASE, ".perfil-app")])
                     return
                 except Exception:
                     pass
