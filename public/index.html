@@ -208,6 +208,8 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 <script src="qr.js"></script>
 <input type="file" id="upf" accept="image/*" hidden>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="mon" hidden><div class="monh"><span class="mont"><i></i>En pantalla</span><button type="button" id="mon-sz" title="Cambiar tamaño">Grande</button><button type="button" id="mon-min" title="Minimizar">—</button></div><div class="monb"></div></div>
+<button type="button" id="mon-open" hidden>Ver monitor</button>
 
 
 <style id="urban">
@@ -297,6 +299,18 @@ input,select,textarea{border:2.5px solid var(--hard);border-radius:6px}
 .mmb{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.mmb button{min-height:36px;padding:4px 10px;font-size:12px}
 .mmnow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
 .szc{display:none}
+#mon{position:fixed;right:16px;bottom:16px;z-index:60;width:min(320px,calc(100vw - 32px));background:#111;border:3px solid #111;border-radius:8px;box-shadow:5px 5px 0 var(--acc);overflow:hidden}
+#mon.big{width:min(520px,calc(100vw - 32px))}
+.monh{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 10px;color:#fff}
+.mont{flex:1;font:800 12px/1 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:7px}
+.mont i{width:9px;height:9px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 0 3px rgba(255,59,59,.3);animation:monp 1.6s infinite}
+@keyframes monp{50%{opacity:.35}}
+.monh button{min-height:28px;padding:2px 10px;font-size:11px;background:#fff;color:#111;border:0;border-radius:4px;box-shadow:none}
+.monb{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}
+.monb iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0;pointer-events:none}
+#mon-open{position:fixed;right:16px;bottom:16px;z-index:60;min-height:40px;padding:6px 14px;background:#111;color:#fff;border:0;border-radius:6px;box-shadow:4px 4px 0 var(--acc);font-weight:800}
+body.hasmon #v-admin{padding-bottom:230px}body.monbig #v-admin{padding-bottom:340px}
+html.mini #v-screen .fs,html.mini #v-screen .back,html.mini #toast{display:none!important}
 #v-screen.editing .szc{display:flex;gap:4px;position:absolute;left:24px;top:-14px;z-index:5}
 #v-screen.editing .szc button{min-height:30px;height:30px;padding:0 9px;border-radius:999px;background:#fff;color:#111;border:2px solid #111;font-size:13px;line-height:1;box-shadow:none;letter-spacing:0;text-transform:none}
 </style>
@@ -310,6 +324,7 @@ let BR={...BDEF},bv=0,brandDirty=false;
 let aTab=null;
 let media=[],mv=0,mmPrev='';
 let appOff=false,kArm=false,revKey='',revDone=false,revTimer=null,photos={},photoV=0,upT=null,jLl=false,seenP={},ev=norm({}),votes={},online=false,ver=0,pv=0,info=null,ready=false,lastScreenSig='',delArm=null;
+const MINI=new URLSearchParams(location.search).has('mini');if(MINI)document.documentElement.classList.add('mini');
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let judgeName=store.get('bk-judge')||'';
 
@@ -408,9 +423,20 @@ function render(){
   const h=location.hash.slice(1);
   if(h==='pantalla')renderScreen();else if(h==='juez')renderJudge();else if(h==='admin')renderAdmin();
   applyBrand();if(h==='admin')fillBrandForm();
+  updMon();
 }
 
 let scrEdit=false;
+function updMon(){if(MINI)return;const m=$('#mon'),o=$('#mon-open');if(!m)return;
+  const want=location.hash==='#admin'&&!!adminPin&&!!$('#v-admin [data-tab]')&&aTab!=='ajustes';
+  const min=store.get('bk-mon-min')==='1',big=store.get('bk-mon-big')==='1';
+  m.hidden=!want||min;o.hidden=!want||!min;m.classList.toggle('big',big);$('#mon-sz').textContent=big?'Chico':'Grande';
+  document.body.classList.toggle('hasmon',want&&!min);document.body.classList.toggle('monbig',want&&!min&&big);
+  if(want&&!min&&!m.querySelector('iframe')){const f=document.createElement('iframe');f.src='/?mini=1#pantalla';f.title='Monitor de la pantalla';f.tabIndex=-1;m.querySelector('.monb').appendChild(f);fitMon()}
+  if(!want&&m.querySelector('iframe'))m.querySelector('.monb').innerHTML='';
+  if(want&&!min)fitMon()}
+function fitMon(){const b=$('#mon .monb'),f=b&&b.querySelector('iframe');if(f)f.style.transform=`scale(${b.clientWidth/1280})`}
+window.addEventListener('resize',fitMon);
 const T=(k,d)=>esc(BR.tx&&BR.tx[k]?BR.tx[k]:d);
 const X=(k,d)=>{const v=k==='@title'?ev.title:(BR.tx&&BR.tx[k]?BR.tx[k]:d);return scrEdit?`<span data-tx="${k}" data-def="${esc(d)}" contenteditable="plaintext-only" spellcheck="false">${esc(v)}</span>`:`<span>${esc(v)}</span>`};
 const G=k=>scrEdit?`<span class="grip" data-g="${k}" title="Arrastra para mover">✥</span><span class="szc"><button type="button" data-sz="${k}" data-d="-1" title="Más chico">A−</button><button type="button" data-sz="${k}" data-d="1" title="Más grande">A+</button></span>`:'';
@@ -595,8 +621,8 @@ function renderShow(){const sc=$('#v-screen'),s=ev.show,m=s.kind==='media'?media
     else if(m.kind==='pdf')inner=`<iframe class="mfull" src="${mURL(m.id)}#page=${s.page}&toolbar=0&navpanes=0&scrollbar=0&view=Fit" title="Diapositivas"></iframe>`;
     sc.innerHTML=`<div class="mshow${s.kind==='text'||(m&&m.kind==='audio')?' soft':''}">${inner}</div>${ctl}`;
   }
-  const v=$('#mvid');if(v){v.muted=s.mute;v.loop=s.loop;
-    if(s.play){if(v.paused){const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(()=>{});toast('El video partió sin sonido: haz clic una vez en esta ventana para activarlo')})}}
+  const v=$('#mvid');if(v){v.muted=s.mute||MINI;v.loop=s.loop;
+    if(s.play){if(v.paused){const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(()=>{});if(!MINI)toast('El video partió sin sonido: haz clic una vez en esta ventana para activarlo')})}}
     else if(!v.paused)v.pause()}
 }
 function renderAdmin(){
@@ -824,6 +850,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(mm==='pgp')setShow({page:Math.max(1,ev.show.page-1)});
   if(mm==='next'||mm==='prev'){const i=media.findIndex(x=>x.id===ev.show.id);if(i<0||!media.length)return;const n=media[(i+(mm==='next'?1:-1)+media.length)%media.length];showMedia(n.id)}
 });
+document.addEventListener('click',e=>{const t=e.target.closest('#mon-sz,#mon-min,#mon-open');if(!t)return;
+  if(t.id==='mon-sz')store.set('bk-mon-big',store.get('bk-mon-big')==='1'?'0':'1');
+  if(t.id==='mon-min')store.set('bk-mon-min','1');
+  if(t.id==='mon-open')store.set('bk-mon-min','0');
+  updMon()});
 document.addEventListener('change',e=>{if(e.target.id==='mm-file')uploadFiles(e.target.files)});
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.id==='cx-save'){BR={...BR,net:{ssid:$('#cx-ssid').value.trim(),pass:$('#cx-pass').value}};delete $('#a-conn').dataset.netDirty;saveBrand();connSig='';renderConn()}
