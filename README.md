@@ -72,6 +72,9 @@ En **Ajustes → Personalización → Estilo de fondo de la pantalla**: color li
 - **Inscripción y llaves**: competidores, fotos, generar llaves, face to face, batallas sueltas y lista completa.
 - **Jueces y ajustes**: conectar jueces (QR), evento y personalización.
 
+## Transición
+Cada vez que cambia lo que se ve en la pantalla, pasa una cortina con el degradado de los colores de las esquinas y el logo. Se puede apagar en **Jueces y ajustes → Personalización → Transición al cambiar la pantalla**.
+
 ## Multimedia (animador, diapositivas, videos)
 En la **Mesa de control → Transmisión**:
 - **Subir archivos**: imágenes (JPG, PNG, GIF), videos (MP4, WEBM, MOV), música (MP3, WAV) y diapositivas en **PDF**. Un PowerPoint se pasa a PDF con *Archivo → Exportar → PDF*. Se guardan en la carpeta `media/` y no necesitan internet.

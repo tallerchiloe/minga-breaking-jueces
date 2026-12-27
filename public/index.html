@@ -149,6 +149,7 @@ body>section{position:relative;z-index:1}
 @media(max-width:600px){.side{margin:1vh 1vw;border-radius:16px;padding:3vw}.vsx{padding:0}}
 </style>
 <section id="v-screen" hidden></section>
+<div id="wipe" hidden><div class="wp"></div><img class="wl" src="logo.png" alt=""></div>
 
 <style>
 #v-judge .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
@@ -301,6 +302,9 @@ input,select,textarea{border:2.5px solid var(--hard);border-radius:6px}
 .mmb{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.mmb button{min-height:36px;padding:4px 10px;font-size:12px}
 .mmnow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
 .szc{display:none}
+#wipe{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
+#wipe .wp{position:absolute;top:-10%;bottom:-10%;left:-25%;width:150%;transform:translateX(-130%) skewX(-14deg);background:linear-gradient(90deg,var(--red) 0 30%,var(--blue) 70% 100%);box-shadow:0 0 0 1.2vw var(--acc),0 0 0 2vw #111}
+#wipe .wl{position:absolute;left:50%;top:50%;height:30vh;width:auto;opacity:0;transform:translate(-50%,-50%);filter:drop-shadow(0 6px 18px rgba(0,0,0,.35))}
 .srcs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 @media (max-width:640px){.srcs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .srcs button{min-height:58px;font-family:Anton,sans-serif;font-weight:400;font-size:20px;letter-spacing:.03em;text-transform:uppercase}
@@ -375,6 +379,7 @@ function normBrand(d){d=d&&typeof d==='object'?d:{};const o={...BDEF};
   for(const k of ['na','nb'])if(typeof d[k]==='string'&&d[k].trim())o[k]=d[k].trim().slice(0,14);
   if(typeof d.words==='string')o.words=d.words.slice(0,200);
   o.bgs=['solid','split','diag','grad'].includes(d.bgs)?d.bgs:'solid';
+  o.tr=d.tr==='none'?'none':'grad';
   if(Number.isFinite(+d.gop))o.gop=Math.max(0,Math.min(60,+d.gop));
   o.logo=typeof d.logo==='string'&&d.logo.startsWith('data:image/')?d.logo:'';
   o.tx={};if(d.tx&&typeof d.tx==='object')for(const [k,v] of Object.entries(d.tx).slice(0,60))if(/^[a-zA-Z0-9]{1,20}$/.test(k)&&typeof v==='string'&&v.trim())o.tx[k]=v.trim().slice(0,80);
@@ -394,9 +399,9 @@ function applyBrand(){
 }
 function fillBrandForm(){if(!$('#bf')||$('#bf').contains(document.activeElement)||brandDirty)return;
   for(const k of ['bg','ink','red','blue','acc'])$('#bc-'+k).value=BR[k];
-  $('#bn-a').value=BR.na;$('#bn-b').value=BR.nb;$('#bw').value=BR.words;$('#bo').value=BR.gop;$('#bgs').value=BR.bgs}
+  $('#bn-a').value=BR.na;$('#bn-b').value=BR.nb;$('#bw').value=BR.words;$('#bo').value=BR.gop;$('#bgs').value=BR.bgs;$('#btr').value=BR.tr}
 function readBrandForm(){const o={...BR};for(const k of ['bg','ink','red','blue','acc'])o[k]=$('#bc-'+k).value;
-  o.na=$('#bn-a').value.trim()||'Rojo';o.nb=$('#bn-b').value.trim()||'Azul';o.words=$('#bw').value;o.gop=+$('#bo').value;o.bgs=$('#bgs').value;return normBrand(o)}
+  o.na=$('#bn-a').value.trim()||'Rojo';o.nb=$('#bn-b').value.trim()||'Azul';o.words=$('#bw').value;o.gop=+$('#bo').value;o.bgs=$('#bgs').value;o.tr=$('#btr').value;return normBrand(o)}
 let bchain=Promise.resolve();
 function saveBrand(){const snap={...BR};brandDirty=false;bchain=bchain.then(()=>api('/api/brand',{pin:adminPin,brand:snap})).then(()=>toast('Personalización guardada')).catch(denied)}
 async function shrinkLogo(file){const url=URL.createObjectURL(file);try{const img=new Image();await new Promise((r,j)=>{img.onload=r;img.onerror=j;img.src=url});
@@ -472,7 +477,23 @@ const G=k=>scrEdit?`<span class="grip" data-g="${k}" title="Arrastra para mover"
 function applyPos(){const sc=$('#v-screen');if(!sc)return;sc.classList.toggle('editing',scrEdit);
   sc.querySelectorAll('[data-blk]').forEach(el=>{const p=BR.pos&&BR.pos[el.dataset.blk],z=BR.sz&&BR.sz[el.dataset.blk];el.style.translate=p?`${p.x}vw ${p.y}vh`:'';el.style.scale=z&&z!==1?String(z):''})}
 let posT=null;function savePosSoon(){clearTimeout(posT);posT=setTimeout(saveBrand,600)}
+let sceneOn=null,wiping=false;
+function sceneKey(){const s=ev.show;if(s)return s.kind==='media'?'m:'+s.id:s.kind==='text'?'t:'+s.text:s.kind;return ev.qr?'qr':(ev.bk||!curB())?'bk':'b:'+ev.current}
 function renderScreen(){
+  if(location.hash!=='#pantalla'){sceneOn=null}
+  else{const k=sceneKey();
+    if(wiping)return;
+    if(sceneOn!==null&&k!==sceneOn&&BR.tr!=='none'&&!document.hidden){wiping=true;
+      const w=$('#wipe'),pn=w.querySelector('.wp'),lg=w.querySelector('.wl');w.hidden=false;
+      const D=420,E='cubic-bezier(.7,0,.3,1)';
+      pn.animate([{transform:'translateX(-130%) skewX(-14deg)'},{transform:'translateX(0) skewX(-14deg)'}],{duration:D,easing:E,fill:'forwards'});
+      lg.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.6) rotate(-8deg)'},{opacity:1,transform:'translate(-50%,-50%) scale(1) rotate(0)'}],{duration:D,delay:D*.5,easing:'ease-out',fill:'forwards'});
+      setTimeout(()=>{sceneOn=sceneKey();wiping=false;lastScreenSig='';renderScreen();
+        pn.animate([{transform:'translateX(0) skewX(-14deg)'},{transform:'translateX(130%) skewX(-14deg)'}],{duration:D,delay:220,easing:E,fill:'forwards'});
+        lg.animate([{opacity:1,transform:'translate(-50%,-50%) scale(1)'},{opacity:0,transform:'translate(-50%,-50%) scale(1.3)'}],{duration:260,delay:120,fill:'forwards'}).onfinish=()=>{};
+        setTimeout(()=>{if(!wiping)w.hidden=true},D+260)},D+380);
+      return}
+    sceneOn=k}
   if(ev.show){renderShow();return}
   {const sc=$('#v-screen');if(sc.dataset.showKey){delete sc.dataset.showKey;lastScreenSig=''}}
   const b=curB(),vs=curVotes();
@@ -752,6 +773,7 @@ function renderAdmin(){
           <label>Acento<input type="color" id="bc-acc" data-k="acc"></label>
         </div>
         <label style="margin-top:10px">Estilo de fondo de la pantalla<select id="bgs"><option value="solid">Color liso (Fondo)</option><option value="split">Mitad y mitad, colores de las esquinas</option><option value="diag">Mitad y mitad en diagonal</option><option value="grad">Degradado suave de esquina a esquina</option></select></label>
+        <label style="margin-top:10px">Transición al cambiar la pantalla<select id="btr"><option value="grad">Cortina con degradado de las esquinas</option><option value="none">Sin transición</option></select></label>
         <div class="row" style="margin-top:10px"><label>Nombre esquina 1<input id="bn-a" maxlength="14" placeholder="Rojo"></label><label>Nombre esquina 2<input id="bn-b" maxlength="14" placeholder="Azul"></label></div>
         <label style="margin-top:10px">Palabras del fondo, separadas por coma (vacío = sin fondo)<input id="bw" maxlength="200" placeholder="PAZ, UNIÓN, AMOR"></label>
         <label style="margin-top:10px">Intensidad del fondo<input type="range" id="bo" min="0" max="60" step="2"></label>
