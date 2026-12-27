@@ -301,6 +301,11 @@ input,select,textarea{border:2.5px solid var(--hard);border-radius:6px}
 .mmb{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.mmb button{min-height:36px;padding:4px 10px;font-size:12px}
 .mmnow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
 .szc{display:none}
+.srcs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.srcs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.srcs button{min-height:58px;font-family:Anton,sans-serif;font-weight:400;font-size:20px;letter-spacing:.03em;text-transform:uppercase}
+#v-admin button.sel{background:var(--acc)!important;color:#111!important;border-color:#111!important;outline:3px solid #111;outline-offset:-3px;position:relative}
+#v-admin button.sel::after{content:'';position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#ff2a2a;box-shadow:0 0 0 3px rgba(255,42,42,.3);animation:monp 1.6s infinite}
 #mon{position:fixed;right:16px;bottom:16px;z-index:60;width:min(320px,calc(100vw - 32px));background:#111;border:3px solid #111;border-radius:8px;box-shadow:5px 5px 0 var(--acc);overflow:hidden}
 #mon.big{width:min(520px,calc(100vw - 32px))}
 .monh{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 10px;color:#fff}
@@ -448,7 +453,6 @@ function render(){
   if(h==='pantalla')renderScreen();else if(h==='juez')renderJudge();else if(h==='admin')renderAdmin();
   applyBrand();if(h==='admin')fillBrandForm();
   updMon();
-  const ro=ev.show&&ev.show.kind==='roster';document.querySelectorAll('#v-admin [data-roster]').forEach(x=>{if(!x.closest('#mm-now'))x.textContent=ro?'Quitar competidores de la pantalla':'Mostrar competidores en pantalla'});
 }
 
 let scrEdit=false;
@@ -582,7 +586,7 @@ function renderConn(){const c=$('#a-conn');if(!c)return;
   const ae=document.activeElement;
   if(ae!==$('#cx-ssid')&&ae!==$('#cx-pass')&&!c.dataset.netDirty){$('#cx-ssid').value=BR.net.ssid;$('#cx-pass').value=BR.net.pass}
   if(ae!==$('#cx-n'))$('#cx-n').value=String(ev.judges);
-  $('#cx-scr').textContent=ev.qr&&!ev.show?'Quitar los QR de la pantalla':'Mostrar los QR en la pantalla';
+  updSrc();
   const base=baseURL(),sig=JSON.stringify([base,pinJ(),ev.judges,ev.jn,BR.net]);
   $('#cx-warn').innerHTML=base?'':'<b>No se detectó la red.</b> Conecta este computador al router o a la wifi del evento y vuelve a abrir la app.';
   if(sig===connSig&&!(ae&&ae.closest&&ae.closest('#cx-list')))return;
@@ -602,28 +606,32 @@ function printCards(){const w=window.open('','print');if(!w){toast('Permite vent
 const fmtSize=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 const mURL=id=>'/media/'+encodeURIComponent(id);
 const mThumb=m=>m.kind==='image'?`<img src="${mURL(m.id)}" alt="">`:m.kind==='video'?`<video src="${mURL(m.id)}#t=0.5" muted preload="metadata"></video>`:`<span>${m.kind==='pdf'?'PDF':'♪'}</span>`;
-function showMedia(id){const m=media.find(x=>x.id===id);if(!m)return;saveEv({show:{kind:'media',id,page:1,tok:Date.now(),play:true,mute:false,loop:m.kind==='audio'},bk:false,qr:false})}
+function showMedia(id){const m=media.find(x=>x.id===id);if(!m)return;if(ev.show&&ev.show.kind==='media'&&ev.show.id===id)return;saveEv({show:{kind:'media',id,page:1,tok:Date.now(),play:true,mute:false,loop:m.kind==='audio'},bk:false,qr:false})}
 function setShow(p){if(!ev.show)return;saveEv({show:{...ev.show,...p}})}
+function curSrc(){const s=ev.show;if(s)return s.kind==='media'?'media':s.kind;if(ev.qr)return 'qr';if(ev.bk||!curB())return 'bk';return 'battle'}
+const SRC_TXT={battle:'la batalla',bk:'las llaves',roster:'la lista de competidores',qr:'los QR para conectar jueces',black:'pantalla en negro',text:'el mensaje del animador',media:'un archivo'};
+function setSrc(k){if(k===curSrc())return;
+  if(k==='battle'){if(!curB()){toast('Primero elige una batalla en “Próximas batallas”');return}saveEv({show:null,bk:false,qr:false})}
+  if(k==='bk')saveEv({show:null,bk:true,qr:false});
+  if(k==='roster')saveEv({show:{kind:'roster'},bk:false,qr:false});
+  if(k==='qr')saveEv({show:null,bk:false,qr:true});
+  if(k==='black')saveEv({show:{kind:'black'},bk:false,qr:false})}
+function updSrc(){const c=curSrc();document.querySelectorAll('[data-src]').forEach(x=>x.classList.toggle('sel',x.dataset.src===c));
+  const mg=$('#mm-go');if(mg)mg.classList.toggle('sel',c==='text');
+  const n=$('#src-note');if(n)n.innerHTML='Ahora en pantalla: <b>'+SRC_TXT[c]+'</b>. Toca otra opción y cambia al instante.';
+  const q=$('#cx-scr');if(q){q.textContent='Mostrar los QR en la pantalla';q.classList.toggle('sel',c==='qr')}}
 function renderMedia(){const now=$('#mm-now');if(!now)return;
   const s=ev.show,m=s&&s.kind==='media'?media.find(x=>x.id===s.id):null;
-  const sig=JSON.stringify([s,m&&m.id,media.length]);
+  const sig=JSON.stringify([s,m&&m.id,media.map(x=>x.id)]);
   if(sig!==mmPrev){mmPrev=sig;
-    let body;
-    if(!s)body=`<p style="margin:0 0 12px">La pantalla está mostrando <b>la batalla</b>. Elige un archivo de la lista o escribe un mensaje para mostrarlo.</p><div class="acts"><button type="button" data-roster>Competidores en pantalla</button><button type="button" data-mm="black">Pantalla en negro</button></div>`;
-    else{
-      const what=s.kind==='roster'?'Lista de competidores':s.kind==='black'?'Pantalla en negro':s.kind==='text'?'Mensaje: “'+esc(s.text)+'”':m?esc(m.name):'Archivo no disponible';
-      const vid=m&&(m.kind==='video'||m.kind==='audio');
-      body=`<div class="mmnow">${m?`<div class="mmth">${mThumb(m)}</div>`:''}<div><div class="small muted">En pantalla ahora</div><div style="font-weight:800;word-break:break-word">${what}</div>${m&&m.kind==='pdf'?`<div class="small">Página ${s.page}</div>`:''}</div></div>
-      <div class="acts" style="margin-top:12px">
-        ${m?`<button type="button" data-mm="prev">◀ Anterior</button><button type="button" data-mm="next">Siguiente ▶</button>`:''}
-        ${m&&m.kind==='pdf'?`<button type="button" data-mm="pgp">◀ Página</button><button type="button" data-mm="pgn">Página ▶</button>`:''}
-        ${vid?`<button type="button" data-mm="play">${s.play?'Pausar':'Reproducir'}</button><button type="button" data-mm="restart">Desde el inicio</button><button type="button" data-mm="mute">Sonido: ${s.mute?'apagado':'encendido'}</button><button type="button" data-mm="loop">Repetir: ${s.loop?'sí':'no'}</button>`:''}
-        ${s.kind!=='roster'?`<button type="button" data-roster>Competidores en pantalla</button>`:''}
-        ${s.kind!=='black'?`<button type="button" data-mm="black">Pantalla en negro</button>`:''}
-        <button type="button" class="go" data-mm="back" style="grid-column:1/-1">Volver a la batalla</button></div>`}
-    now.innerHTML='<h2>En pantalla</h2>'+body;
+    now.hidden=!m;if(!m)now.innerHTML='';
+    if(m){const vid=m.kind==='video'||m.kind==='audio';
+      now.innerHTML=`<h2>Controles del archivo</h2><div class="mmnow"><div class="mmth">${mThumb(m)}</div><div><div class="small muted">En pantalla ahora</div><div style="font-weight:800;word-break:break-word">${esc(m.name)}</div>${m.kind==='pdf'?`<div class="small">Página ${s.page}</div>`:''}</div></div>
+      <div class="acts" style="margin-top:12px"><button type="button" data-mm="prev">◀ Anterior</button><button type="button" data-mm="next">Siguiente ▶</button>
+        ${m.kind==='pdf'?`<button type="button" data-mm="pgp">◀ Página</button><button type="button" data-mm="pgn">Página ▶</button>`:''}
+        ${vid?`<button type="button" data-mm="play">${s.play?'⏸ Pausar':'▶ Reproducir'}</button><button type="button" data-mm="restart">⟲ Desde el inicio</button><button type="button" data-mm="mute" class="${s.mute?'':'sel'}">Sonido</button><button type="button" data-mm="loop" class="${s.loop?'sel':''}">Repetir</button>`:''}</div>`}
     $('#mm-list').innerHTML=media.length?media.map((x,i)=>`<div class="mmi${s&&s.kind==='media'&&s.id===x.id?' on':''}"><div class="mmth">${mThumb(x)}</div><div style="min-width:0"><div class="mmn">${esc(x.name)}</div><div class="small muted">${x.kind==='image'?'Imagen':x.kind==='video'?'Video':x.kind==='pdf'?'PDF':'Audio'} · ${fmtSize(x.size)}</div>
-      <div class="mmb"><button type="button" class="go" data-mshow="${esc(x.id)}">Mostrar</button><button type="button" data-mup="${i}" ${i?'':'disabled'} title="Subir">▲</button><button type="button" data-mdown="${i}" ${i<media.length-1?'':'disabled'} title="Bajar">▼</button><button type="button" data-mdel="${esc(x.id)}">Quitar</button></div></div></div>`).join(''):'<p class="small muted" style="margin:10px 0 0">Todavía no hay archivos.</p>';
+      <div class="mmb"><button type="button" class="${s&&s.kind==='media'&&s.id===x.id?'sel':'go'}" data-mshow="${esc(x.id)}">Mostrar</button><button type="button" data-mup="${i}" ${i?'':'disabled'} title="Subir">▲</button><button type="button" data-mdown="${i}" ${i<media.length-1?'':'disabled'} title="Bajar">▼</button><button type="button" data-mdel="${esc(x.id)}">Quitar</button></div></div></div>`).join(''):'<p class="small muted" style="margin:10px 0 0">Todavía no hay archivos.</p>';
   }
 }
 function uploadFiles(files){const list=[...files];if(!list.length)return;let i=0;const pr=$('#mm-prog');
@@ -672,14 +680,28 @@ function renderAdmin(){
   if(!el.querySelector('#a-dyn')){
     el.innerHTML=`<img class="jlogo" src="logo.png" alt="La Minga Breaking"><div class="bar" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><h1>Mesa de control</h1><div class="links"><a href="#pantalla" id="opscr">Abrir pantalla</a><a href="#juez">Vista juez</a><a href="#">Menú</a></div></div>
     <div id="a-note"></div>
-    <nav class="tabs" role="tablist"><button type="button" data-tab="control">Batalla en vivo</button><button type="button" data-tab="llaves">Llaves y competidores</button><button type="button" data-tab="media">Multimedia</button><button type="button" data-tab="ajustes">Jueces y ajustes</button></nav>
+    <nav class="tabs" role="tablist"><button type="button" data-tab="control">Transmisión</button><button type="button" data-tab="llaves">Inscripción y llaves</button><button type="button" data-tab="ajustes">Jueces y ajustes</button></nav>
     <section data-t="control">
-    <div class="grid2"><div id="a-dyn"></div>
-    <div style="display:grid;gap:18px;align-content:start">
-      <div class="card"><h2>Poner en pantalla</h2><div class="acts">
-        <button type="button" data-a="bk" id="lvbk" style="grid-column:1/-1">Mostrar llaves en pantalla</button>
-        <button type="button" data-roster style="grid-column:1/-1">Mostrar competidores en pantalla</button></div></div>
+    <div class="card srcc" style="margin-top:14px"><h2>¿Qué se ve en la pantalla?</h2>
+      <div class="srcs"><button type="button" data-src="battle">Batalla</button><button type="button" data-src="bk">Llaves</button><button type="button" data-src="roster">Competidores</button><button type="button" data-src="qr">QR jueces</button><button type="button" data-src="black">Negro</button></div>
+      <p class="small muted" id="src-note" style="margin:8px 0 0"></p></div>
+    <div class="grid2">
+    <div style="display:grid;gap:18px;align-content:start"><div id="a-dyn"></div>
       <div class="card" id="a-next"></div>
+    </div>
+    <div style="display:grid;gap:18px;align-content:start">
+      <div class="card" id="mm-now" hidden></div>
+      <form class="card" id="mmf"><h2>Mensaje del animador</h2>
+        <p class="small" style="margin:0 0 8px">Un texto grande en la pantalla: receso, próxima batalla, auspiciadores…</p>
+        <label>Texto<textarea id="mm-text" rows="3" maxlength="400" placeholder="¡Receso de 10 minutos!"></textarea></label>
+        <div class="row" style="margin-top:10px"><label>Tamaño<select id="mm-size"><option value="1">Normal</option><option value="2" selected>Grande</option><option value="3">Gigante</option></select></label></div>
+        <button class="go" id="mm-go" style="margin-top:12px;width:100%">Mostrar mensaje en pantalla</button></form>
+      <div class="card"><h2>Archivos</h2>
+        <p class="small" style="margin:0 0 10px">Imágenes (JPG, PNG), videos (MP4), música (MP3) y diapositivas en <b>PDF</b>. Para un PowerPoint: Archivo → Exportar → PDF.</p>
+        <button type="button" class="go" id="mm-up" style="width:100%">Subir archivos</button>
+        <input type="file" id="mm-file" multiple accept="image/*,video/*,audio/*,.pdf" hidden>
+        <p class="small" id="mm-prog" style="margin:8px 0 0"></p>
+        <div id="mm-list" class="mml"></div></div>
     </div></div>
     </section>
     <section data-t="llaves">
@@ -714,25 +736,6 @@ function renderAdmin(){
       <div class="card" id="a-blist"></div>
     </div></div>
     </section>
-    <section data-t="media">
-    <div class="grid2">
-    <div style="display:grid;gap:18px;align-content:start">
-      <div class="card" id="mm-now"></div>
-      <form class="card" id="mmf"><h2>Mensaje del animador</h2>
-        <p class="small" style="margin:0 0 8px">Un texto grande en la pantalla: receso, próxima batalla, auspiciadores…</p>
-        <label>Texto<textarea id="mm-text" rows="3" maxlength="400" placeholder="¡Receso de 10 minutos!"></textarea></label>
-        <div class="row" style="margin-top:10px"><label>Tamaño<select id="mm-size"><option value="1">Normal</option><option value="2" selected>Grande</option><option value="3">Gigante</option></select></label></div>
-        <button class="go" style="margin-top:12px;width:100%">Mostrar mensaje en pantalla</button></form>
-    </div>
-    <div style="display:grid;gap:18px;align-content:start">
-      <div class="card"><h2>Archivos</h2>
-        <p class="small" style="margin:0 0 10px">Imágenes (JPG, PNG), videos (MP4), música (MP3) y diapositivas en <b>PDF</b>. Para un PowerPoint: Archivo → Exportar → PDF.</p>
-        <button type="button" class="go" id="mm-up" style="width:100%">Subir archivos</button>
-        <input type="file" id="mm-file" multiple accept="image/*,video/*,audio/*,.pdf" hidden>
-        <p class="small" id="mm-prog" style="margin:8px 0 0"></p>
-        <div id="mm-list" class="mml"></div></div>
-    </div></div>
-    </section>
     <section data-t="ajustes">
     <div class="card" id="a-conn" style="margin-top:14px"></div>
     <div class="grid2">
@@ -765,14 +768,14 @@ function renderAdmin(){
     </section>`;
   }
   if(document.activeElement?.closest?.('#sf')==null){$('#st').value=ev.title;$('#sj').value=String(ev.judges);$('#sx').checked=ev.allowTie}
-  $('#a-note').innerHTML=ev.show?'<div class="note">La pantalla está mostrando <b>multimedia</b>. <button type="button" data-mm="back" style="margin-left:8px;min-height:34px">Volver a la batalla</button></div>':!ready?'<div class="note">Conectando…</div>':!online?'<div class="note">Sin conexión con el servidor. Revisa que el programa siga abierto en el computador servidor.</div>':'';
+  $('#a-note').innerHTML=!ready?'<div class="note">Conectando…</div>':!online?'<div class="note">Sin conexión con el servidor. Revisa que el programa siga abierto en el computador servidor.</div>':'';
   renderConn();
-  if(!aTab)aTab=store.get('bk-tab')||'control';
+  if(!aTab)aTab=store.get('bk-tab')||'control';if(!['control','llaves','ajustes'].includes(aTab))aTab='control';
   el.dataset.tab=aTab;el.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===aTab));
   renderManual();renderMedia();
   const b=curB(),vs=curVotes(),t=tally(vs);
   const ph=[['wait','Preparando'],['vote','Votando'],['reveal','Revelado']].map(([k,l])=>`<span class="${ev.phase===k?'on':''}">${l}</span>`).join('');
-  const now=b?`<div class="card now"><p class="muted small" style="margin:0">En pantalla · ${esc(b.round)}</p>
+  const now=b?`<div class="card now"><p class="muted small" style="margin:0">Batalla actual · ${esc(b.round)}</p>
       <div class="who"><span class="r">${esc(b.a)}</span><span class="v">vs</span><span class="b">${esc(b.b)}</span></div>
       <div class="phase">${ph}</div>
       <div class="acts">
@@ -783,14 +786,14 @@ function renderAdmin(){
       </div>
       <ul class="jl">${vs.map(([,v])=>`<li><span>${esc(v.name)}</span><span>${v.pick==='a'?'<b style="color:var(--redt)">'+esc(BR.na)+'</b>':v.pick==='b'?'<b style="color:var(--bluet)">'+esc(BR.nb)+'</b>':'Empate'}</span></li>`).join('')||'<li class="muted">Sin votos todavía</li>'}</ul>
       ${ev.phase==='reveal'?`<p style="margin:12px 0 0;font-weight:700">Resultado ${t.a}–${t.b}: ${t.w==='t'?'Empate':esc(t.w==='a'?b.a:b.b)}</p>`:''}
-    </div>`:`<div class="card now"><h2>Sin batalla en pantalla</h2><p class="muted">Elige una batalla en la lista de la derecha. Las batallas se arman en la pestaña <b>Llaves y competidores</b>.</p></div>`;
+    </div>`:`<div class="card now"><h2>Sin batalla en pantalla</h2><p class="muted">Elige una batalla en la lista de la derecha. Las batallas se arman en la pestaña <b>Inscripción y llaves</b>.</p></div>`;
   const list=ev.battles.length?`<ul class="bl">${ev.battles.map(x=>`<li class="${x.id===ev.current?'cur':''}"><div><div class="m">${esc(x.round||'Batalla')}</div><div class="t"><span class="r">${esc(x.a)}</span> vs <span class="b">${esc(x.b)}</span></div>${x.winner?`<div class="w small">${x.winner==='t'?'Empate':'Gana '+esc(x.winner==='a'?x.a:x.b)} · ${esc(x.score)}</div>`:''}<div class="ups"><button type="button" class="up ra" data-up="${esc(x.id)}|a" title="Foto de ${esc(x.a)}">${pic(x.id,'a')?`<img src="${esc(pic(x.id,'a'))}" alt="">`:'Foto<br>izq.'}</button><button type="button" class="up rb" data-up="${esc(x.id)}|b" title="Foto de ${esc(x.b)}">${pic(x.id,'b')?`<img src="${esc(pic(x.id,'b'))}" alt="">`:'Foto<br>der.'}</button></div></div>
     <div class="btns">${x.id===ev.current||!x.a||!x.b?'':`<button data-show="${esc(x.id)}">En pantalla</button>`}<button data-del="${esc(x.id)}">${delArm===x.id?'¿Seguro?':'Quitar'}</button></div></li>`).join('')}</ul>`:'<p class="muted">Todavía no hay batallas.</p>';
   $('#a-dyn').innerHTML=now;
   $('#a-blist').innerHTML=`<h2>Batallas</h2>${list}`;
   const pend=ev.battles.filter(x=>!x.winner);
-  $('#a-next').innerHTML=`<h2>Próximas batallas</h2>`+(pend.length?`<ul class="bl">${pend.map(x=>`<li class="${x.id===ev.current?'cur':''}"><div><div class="m">${esc(x.round||'Batalla')}</div><div class="t"><span class="r">${esc(x.a||'Por definir')}</span> vs <span class="b">${esc(x.b||'Por definir')}</span></div></div><div class="btns">${x.id===ev.current?'<span class="small muted">En pantalla</span>':!x.a||!x.b?'':`<button data-show="${esc(x.id)}">En pantalla</button>`}</div></li>`).join('')}</ul>`:'<p class="muted">No quedan batallas pendientes.</p>');
-  {const lb=$('#lvbk');if(lb)lb.textContent=ev.bk&&!ev.show&&!ev.qr?'Volver a la batalla en pantalla':'Mostrar llaves en pantalla'}
+  $('#a-next').innerHTML=`<h2>Próximas batallas</h2>`+(pend.length?`<ul class="bl">${pend.map(x=>`<li class="${x.id===ev.current?'cur':''}"><div><div class="m">${esc(x.round||'Batalla')}</div><div class="t"><span class="r">${esc(x.a||'Por definir')}</span> vs <span class="b">${esc(x.b||'Por definir')}</span></div></div><div class="btns">${x.id===ev.current?'<span class="small muted">Actual</span>':!x.a||!x.b?'':`<button data-show="${esc(x.id)}">En pantalla</button>`}</div></li>`).join('')}</ul>`:'<p class="muted">No quedan batallas pendientes.</p>');
+  updSrc();
 }
 
 /* ---------- acciones ---------- */
@@ -897,7 +900,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(mm==='pgp')setShow({page:Math.max(1,ev.show.page-1)});
   if(mm==='next'||mm==='prev'){const i=media.findIndex(x=>x.id===ev.show.id);if(i<0||!media.length)return;const n=media[(i+(mm==='next'?1:-1)+media.length)%media.length];showMedia(n.id)}
 });
-document.addEventListener('click',e=>{const r=e.target.closest('[data-roster]');if(r){toggleRoster();return}});
+document.addEventListener('click',e=>{const r=e.target.closest('[data-src]');if(r){setSrc(r.dataset.src);return}});
 document.addEventListener('click',e=>{const t=e.target.closest('#mon-sz,#mon-min,#mon-open');if(!t)return;
   if(t.id==='mon-sz')store.set('bk-mon-big',store.get('bk-mon-big')==='1'?'0':'1');
   if(t.id==='mon-min')store.set('bk-mon-min','1');
@@ -906,7 +909,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('#mon-sz,#mon-min
 document.addEventListener('change',e=>{if(e.target.id==='mm-file')uploadFiles(e.target.files)});
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.id==='cx-save'){BR={...BR,net:{ssid:$('#cx-ssid').value.trim(),pass:$('#cx-pass').value}};delete $('#a-conn').dataset.netDirty;saveBrand();connSig='';renderConn()}
-  if(t.id==='cx-scr'){saveEv(ev.qr&&!ev.show?{qr:false}:{qr:true,bk:false,show:null})}
+  if(t.id==='cx-scr'){setSrc('qr')}
   if(t.id==='cx-print'){printCards()}
   if(t.id==='mkreset'){
     if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='¿Seguro? Se borran todas las batallas. Toca otra vez';setTimeout(()=>{if(t.isConnected){t.dataset.arm='';t.textContent='Dejar llaves en cero'}},4000);return}
