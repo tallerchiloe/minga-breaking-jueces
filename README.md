@@ -73,7 +73,7 @@ En **Ajustes → Personalización → Estilo de fondo de la pantalla**: color li
 - **Jueces y ajustes**: conectar jueces (QR), evento y personalización.
 
 ## Transición
-Cada vez que cambia lo que se ve en la pantalla, pasa una cortina con el degradado de los colores de las esquinas y el logo. Se puede apagar en **Jueces y ajustes → Personalización → Transición al cambiar la pantalla**.
+Cada vez que cambia lo que se ve en la pantalla, pasa una cortina con el degradado de los colores de las esquinas y el logo. Se puede apagar o cambiar su velocidad (rápida, normal, lenta, muy lenta) en **Jueces y ajustes → Personalización**, y probarla con **Probar transición en la pantalla**.
 
 ## Multimedia (animador, diapositivas, videos)
 En la **Mesa de control → Transmisión**:
