@@ -672,16 +672,14 @@ function renderAdmin(){
   if(!el.querySelector('#a-dyn')){
     el.innerHTML=`<img class="jlogo" src="logo.png" alt="La Minga Breaking"><div class="bar" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><h1>Mesa de control</h1><div class="links"><a href="#pantalla" id="opscr">Abrir pantalla</a><a href="#juez">Vista juez</a><a href="#">Menú</a></div></div>
     <div id="a-note"></div>
-    <nav class="tabs" role="tablist"><button type="button" data-tab="control">Batalla en vivo</button><button type="button" data-tab="llaves">Llaves a mano</button><button type="button" data-tab="media">Multimedia</button><button type="button" data-tab="ajustes">Ajustes</button></nav>
+    <nav class="tabs" role="tablist"><button type="button" data-tab="control">Batalla en vivo</button><button type="button" data-tab="llaves">Llaves y competidores</button><button type="button" data-tab="media">Multimedia</button><button type="button" data-tab="ajustes">Jueces y ajustes</button></nav>
     <section data-t="control">
-    <div class="card" id="a-conn" style="margin-top:14px"></div>
     <div class="grid2"><div id="a-dyn"></div>
     <div style="display:grid;gap:18px;align-content:start">
-      <form class="card" id="af"><h2>Nueva batalla</h2>
-        <div class="row"><label>Ronda<input id="ar" placeholder="Cuartos de final" maxlength="40"></label></div>
-        <div class="row" style="margin-top:10px"><label>Esquina 1 (izquierda)<input id="aa" placeholder="Bboy Kairo" maxlength="40" required></label><label>Esquina 2 (derecha)<input id="ab" placeholder="Bgirl Nina" maxlength="40" required></label></div>
-        <div class="row" style="margin-top:10px"><label>Foto esquina 1 (opcional)<input id="fa" type="file" accept="image/*"></label><label>Foto esquina 2 (opcional)<input id="fb" type="file" accept="image/*"></label></div>
-        <button class="go" style="margin-top:12px;width:100%">Agregar batalla</button></form>
+      <div class="card"><h2>Poner en pantalla</h2><div class="acts">
+        <button type="button" data-a="bk" id="lvbk" style="grid-column:1/-1">Mostrar llaves en pantalla</button>
+        <button type="button" data-roster style="grid-column:1/-1">Mostrar competidores en pantalla</button></div></div>
+      <div class="card" id="a-next"></div>
     </div></div>
     </section>
     <section data-t="llaves">
@@ -692,23 +690,28 @@ function renderAdmin(){
         <label>Uno por línea<textarea id="rn" rows="6" placeholder="Bboy Kairo&#10;Bgirl Nina&#10;Bboy Zeta"></textarea></label>
         <button class="go" style="margin-top:10px;width:100%">Guardar competidores</button>
         <div id="rchips" class="chips"></div></form>
-      <form class="card" id="cf"><h2>2. Armar batalla (face to face)</h2>
+      <form class="card" id="kf"><h2>2. Generar llaves automáticas</h2>
+        <label>Competidores, uno por línea (en orden de siembra)<textarea id="kn" rows="7" placeholder="Bboy Kairo&#10;Bgirl Nina&#10;Bboy Zeta&#10;Bgirl Mora"></textarea></label>
+        <p class="muted small" style="margin:6px 0 0">Con 4, 8, 16 o 32 queda completo. Si faltan, se agregan pases directos. El ganador de cada batalla avanza solo a la siguiente ronda.</p>
+        <button class="go" id="kbtn" style="margin-top:12px;width:100%">Generar llaves</button></form>
+      <form class="card" id="cf"><h2>3. Armar batalla (face to face)</h2>
         <p class="small" style="margin:0 0 8px">Elige quién reta a quién. Se agrega a las llaves en la ronda que escribas.</p>
         <label>Ronda<input id="cr" list="rlist" maxlength="40" placeholder="Ronda 1" autocomplete="off"></label><datalist id="rlist"></datalist>
         <div class="row" style="margin-top:10px"><label>Retador · esquina 1<select id="ca"></select></label><label>Retado · esquina 2<select id="cb"></select></label></div>
         <label class="chk"><input type="checkbox" id="call">Mostrar también a los eliminados</label>
         <button class="go" style="margin-top:6px;width:100%">Agregar a las llaves</button></form>
+      <form class="card" id="af"><h2>4. Batalla suelta</h2>
+        <p class="small" style="margin:0 0 8px">Escribe dos nombres a mano, sin usar la lista.</p>
+        <div class="row"><label>Ronda<input id="ar" placeholder="Cuartos de final" maxlength="40"></label></div>
+        <div class="row" style="margin-top:10px"><label>Esquina 1 (izquierda)<input id="aa" placeholder="Bboy Kairo" maxlength="40" required></label><label>Esquina 2 (derecha)<input id="ab" placeholder="Bgirl Nina" maxlength="40" required></label></div>
+        <div class="row" style="margin-top:10px"><label>Foto esquina 1 (opcional)<input id="fa" type="file" accept="image/*"></label><label>Foto esquina 2 (opcional)<input id="fb" type="file" accept="image/*"></label></div>
+        <button class="go" style="margin-top:12px;width:100%">Agregar batalla</button></form>
     </div>
     <div style="display:grid;gap:18px;align-content:start">
       <div class="card"><h2>Así van las llaves</h2><div class="bk bkj" id="mkbk"></div>
-        <button type="button" data-a="bk" style="width:100%;margin-top:10px" id="mkbtn">Mostrar llaves en pantalla</button>
-        <button type="button" data-roster style="width:100%;margin-top:10px">Mostrar competidores en pantalla</button>
         <button type="button" id="mkreset" style="width:100%;margin-top:10px">Dejar llaves en cero</button>
         <p class="small muted" style="margin:6px 0 0">Borra todas las batallas, votos y resultados. La lista de competidores y sus fotos se mantienen.</p></div>
-      <form class="card" id="kf"><h2>Generar llaves</h2>
-        <label>Competidores, uno por línea (en orden de siembra)<textarea id="kn" rows="7" placeholder="Bboy Kairo&#10;Bgirl Nina&#10;Bboy Zeta&#10;Bgirl Mora"></textarea></label>
-        <p class="muted small" style="margin:6px 0 0">Con 4, 8, 16 o 32 queda completo. Si faltan, se agregan pases directos. El ganador de cada batalla avanza solo a la siguiente ronda.</p>
-        <button class="go" id="kbtn" style="margin-top:12px;width:100%">Generar llaves</button></form>
+      <div class="card" id="a-blist"></div>
     </div></div>
     </section>
     <section data-t="media">
@@ -731,6 +734,7 @@ function renderAdmin(){
     </div></div>
     </section>
     <section data-t="ajustes">
+    <div class="card" id="a-conn" style="margin-top:14px"></div>
     <div class="grid2">
     <div style="display:grid;gap:18px;align-content:start">
       <form class="card" id="bf"><h2>Personalización</h2>
@@ -776,15 +780,17 @@ function renderAdmin(){
         <button class="rv" data-a="reveal" ${ev.phase!=='vote'||!vs.length?'disabled':''}>Mostrar ganador (${vs.length}/${ev.judges})</button>
         <button data-a="reset" ${!vs.length?'disabled':''}>Borrar votos</button>
         <button data-a="next">Siguiente batalla</button>
-        <button data-a="bk" style="grid-column:1/-1">${ev.bk&&!ev.show&&!ev.qr?'Volver a la batalla en pantalla':'Mostrar llaves en pantalla'}</button>
-        <button type="button" data-roster style="grid-column:1/-1">Mostrar competidores en pantalla</button>
       </div>
       <ul class="jl">${vs.map(([,v])=>`<li><span>${esc(v.name)}</span><span>${v.pick==='a'?'<b style="color:var(--redt)">'+esc(BR.na)+'</b>':v.pick==='b'?'<b style="color:var(--bluet)">'+esc(BR.nb)+'</b>':'Empate'}</span></li>`).join('')||'<li class="muted">Sin votos todavía</li>'}</ul>
       ${ev.phase==='reveal'?`<p style="margin:12px 0 0;font-weight:700">Resultado ${t.a}–${t.b}: ${t.w==='t'?'Empate':esc(t.w==='a'?b.a:b.b)}</p>`:''}
-    </div>`:`<div class="card now"><h2>Sin batalla en pantalla</h2><p class="muted">Agrega una batalla y presiona “En pantalla”.</p></div>`;
+    </div>`:`<div class="card now"><h2>Sin batalla en pantalla</h2><p class="muted">Elige una batalla en la lista de la derecha. Las batallas se arman en la pestaña <b>Llaves y competidores</b>.</p></div>`;
   const list=ev.battles.length?`<ul class="bl">${ev.battles.map(x=>`<li class="${x.id===ev.current?'cur':''}"><div><div class="m">${esc(x.round||'Batalla')}</div><div class="t"><span class="r">${esc(x.a)}</span> vs <span class="b">${esc(x.b)}</span></div>${x.winner?`<div class="w small">${x.winner==='t'?'Empate':'Gana '+esc(x.winner==='a'?x.a:x.b)} · ${esc(x.score)}</div>`:''}<div class="ups"><button type="button" class="up ra" data-up="${esc(x.id)}|a" title="Foto de ${esc(x.a)}">${pic(x.id,'a')?`<img src="${esc(pic(x.id,'a'))}" alt="">`:'Foto<br>izq.'}</button><button type="button" class="up rb" data-up="${esc(x.id)}|b" title="Foto de ${esc(x.b)}">${pic(x.id,'b')?`<img src="${esc(pic(x.id,'b'))}" alt="">`:'Foto<br>der.'}</button></div></div>
     <div class="btns">${x.id===ev.current||!x.a||!x.b?'':`<button data-show="${esc(x.id)}">En pantalla</button>`}<button data-del="${esc(x.id)}">${delArm===x.id?'¿Seguro?':'Quitar'}</button></div></li>`).join('')}</ul>`:'<p class="muted">Todavía no hay batallas.</p>';
-  $('#a-dyn').innerHTML=now+`<div class="card" style="margin-top:18px"><h2>Batallas</h2>${list}</div>`;
+  $('#a-dyn').innerHTML=now;
+  $('#a-blist').innerHTML=`<h2>Batallas</h2>${list}`;
+  const pend=ev.battles.filter(x=>!x.winner);
+  $('#a-next').innerHTML=`<h2>Próximas batallas</h2>`+(pend.length?`<ul class="bl">${pend.map(x=>`<li class="${x.id===ev.current?'cur':''}"><div><div class="m">${esc(x.round||'Batalla')}</div><div class="t"><span class="r">${esc(x.a||'Por definir')}</span> vs <span class="b">${esc(x.b||'Por definir')}</span></div></div><div class="btns">${x.id===ev.current?'<span class="small muted">En pantalla</span>':!x.a||!x.b?'':`<button data-show="${esc(x.id)}">En pantalla</button>`}</div></li>`).join('')}</ul>`:'<p class="muted">No quedan batallas pendientes.</p>');
+  {const lb=$('#lvbk');if(lb)lb.textContent=ev.bk&&!ev.show&&!ev.qr?'Volver a la batalla en pantalla':'Mostrar llaves en pantalla'}
 }
 
 /* ---------- acciones ---------- */
