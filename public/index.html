@@ -287,6 +287,7 @@ input,select,textarea{border:2.5px solid var(--hard);border-radius:6px}
 .mshow.soft{background:var(--bg)}
 .mfull{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border:0;background:#000}
 .mtext{text-align:center;padding:5vh 6vw;display:grid;gap:4vh;justify-items:center}
+.mlg{display:inline-block;line-height:0}.ros-g>.grip,.ros-g>.szc{position:absolute}
 .mtext .lg{height:clamp(60px,16vh,160px);width:auto}
 .mtext div{font-family:Anton,sans-serif;text-transform:uppercase;line-height:1.05;white-space:pre-line;color:var(--ink);text-shadow:.06em .06em 0 var(--acc);overflow-wrap:anywhere}
 .mtext.s1 div{font-size:clamp(28px,5vw,80px)}.mtext.s2 div{font-size:clamp(40px,8vw,140px)}.mtext.s3 div{font-size:clamp(56px,12vw,220px)}
@@ -635,23 +636,27 @@ function uploadFiles(files){const list=[...files];if(!list.length)return;let i=0
 function rosterNames(){const out=[...ev.roster];for(const x of ev.battles)for(const n of [x.a,x.b])if(n&&!out.includes(n))out.push(n);return out}
 function rosterHTML(){const st=standing(),ns=rosterNames(),n=ns.length;
   const cols=n<=4?Math.max(n,1):n<=8?4:n<=12?6:n<=18?6:n<=24?8:n<=40?10:12,rows=Math.max(1,Math.ceil(n/cols));
-  return `<div class="ros" style="--c:${cols};--r:${rows}"><div class="ros-h"><img class="lg" src="logo.png" alt=""><span class="ros-t">${esc(BR.tx&&BR.tx.roster?BR.tx.roster:'Competidores')}</span><span class="ros-n">${n}</span></div>
-  <div class="ros-g">${ns.map(x=>{const s=st[x]||{w:0,l:0},u=cpic(x);return `<div class="ros-i${s.l?' out':''}"><div class="ros-p">${u?`<img class="cut" src="${esc(u)}" alt="">`:silH('ros-s')}</div><div class="ros-nm">${esc(x)}</div>${s.l?'<span class="ros-tag">Eliminado</span>':''}</div>`}).join('')||'<p class="ros-e">Todavía no hay competidores</p>'}</div></div>`}
+  return `<div class="ros" style="--c:${cols};--r:${rows}"><div class="ros-h" data-blk="rhead">${G('rhead')}<img class="lg" src="logo.png" alt=""><span class="ros-t">${esc(BR.tx&&BR.tx.roster?BR.tx.roster:'Competidores')}</span><span class="ros-n">${n}</span></div>
+  <div class="ros-g" data-blk="rgrid">${G('rgrid')}${ns.map(x=>{const s=st[x]||{w:0,l:0},u=cpic(x);return `<div class="ros-i${s.l?' out':''}"><div class="ros-p">${u?`<img class="cut" src="${esc(u)}" alt="">`:silH('ros-s')}</div><div class="ros-nm">${esc(x)}</div>${s.l?'<span class="ros-tag">Eliminado</span>':''}</div>`}).join('')||'<p class="ros-e">Todavía no hay competidores</p>'}</div></div>`}
 function toggleRoster(){saveEv(ev.show&&ev.show.kind==='roster'?{show:null}:{show:{kind:'roster'},bk:false,qr:false})}
 function renderShow(){const sc=$('#v-screen'),s=ev.show,m=s.kind==='media'?media.find(x=>x.id===s.id):null;
   const key=JSON.stringify([s.kind,s.id,s.page,s.text,s.tsize,s.tok,m&&m.kind,scrEdit,!!adminPin,s.kind==='roster'?[rosterNames(),photoV,ev.battles.map(x=>x.winner),BR.tx&&BR.tx.roster]:0]);
-  const ctl=`<button class="fs" id="fsb">Pantalla completa</button><a class="back" href="#">Menú</a>`;
+  const canEd=s.kind==='text'||s.kind==='roster'||(m&&m.kind==='audio');
+  const ctl=`<button class="fs" id="fsb">Pantalla completa</button><a class="back" href="#">Menú</a>${adminPin&&canEd&&!MINI?`<button class="fs ed" id="scedit">${scrEdit?'Terminar edición':'Editar pantalla'}</button>`:''}`
+    +(scrEdit&&canEd?`<div class="edbar"><b>Modo edición</b><span>✥ mover · A− A+ tamaño</span><button id="screset">Restablecer todo</button><button id="scdone">Listo</button></div>`:'');
   if(sc.dataset.showKey!==key){sc.dataset.showKey=key;lastScreenSig='';
     let inner='';
     if(s.kind==='black')inner='';
     else if(s.kind==='roster')inner=rosterHTML();
-    else if(s.kind==='text')inner=`<div class="mtext s${s.tsize}"><img class="lg" src="logo.png" alt=""><div>${esc(s.text)}</div></div>`;
+    else if(s.kind==='text')inner=`<div class="mtext s${s.tsize}"><span class="mlg" data-blk="mlogo">${G('mlogo')}<img class="lg" src="logo.png" alt=""></span><div class="mtx" data-blk="mtext">${G('mtext')}<span>${esc(s.text)}</span></div></div>`;
     else if(!m)inner='';
     else if(m.kind==='image')inner=`<img class="mfull" src="${mURL(m.id)}" alt="">`;
     else if(m.kind==='video')inner=`<video class="mfull" id="mvid" src="${mURL(m.id)}" playsinline></video>`;
-    else if(m.kind==='audio')inner=`<div class="mtext s2"><img class="lg" src="logo.png" alt=""><div>♪ ${esc(m.name.replace(/\.[^.]+$/,''))}</div></div><audio id="mvid" src="${mURL(m.id)}"></audio>`;
+    else if(m.kind==='audio')inner=`<div class="mtext s2"><span class="mlg" data-blk="mlogo">${G('mlogo')}<img class="lg" src="logo.png" alt=""></span><div class="mtx" data-blk="mtext">${G('mtext')}<span>♪ ${esc(m.name.replace(/\.[^.]+$/,''))}</span></div></div><audio id="mvid" src="${mURL(m.id)}"></audio>`;
     else if(m.kind==='pdf')inner=`<iframe class="mfull" src="${mURL(m.id)}#page=${s.page}&toolbar=0&navpanes=0&scrollbar=0&view=Fit" title="Diapositivas"></iframe>`;
+    if(!canEd&&scrEdit)scrEdit=false;
     sc.innerHTML=`<div class="mshow${s.kind==='roster'?' clear':s.kind==='text'||(m&&m.kind==='audio')?' soft':''}">${inner}</div>${ctl}`;
+    applyPos();
   }
   const v=$('#mvid');if(v){v.muted=s.mute||MINI;v.loop=s.loop;
     if(s.play){if(v.paused){const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(()=>{});if(!MINI)toast('El video partió sin sonido: haz clic una vez en esta ventana para activarlo')})}}
