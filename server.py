@@ -323,6 +323,8 @@ class H(BaseHTTPRequestHandler):
             for k, n in (("na", 14), ("nb", 14), ("words", 200)):
                 if isinstance(b.get(k), str):
                     clean[k] = b[k][:n]
+            if b.get("bgs") in ("solid", "split", "diag", "grad"):
+                clean["bgs"] = b["bgs"]
             try:
                 clean["gop"] = max(0, min(60, float(b.get("gop", 20))))
             except (TypeError, ValueError):

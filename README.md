@@ -64,6 +64,9 @@ Las batallas se juegan igual que siempre desde la pestaña **Batalla en vivo**.
 
 **Fotos con contorno:** sube cada foto como **PNG con el fondo quitado** (solo la persona, del pecho hacia arriba). La app la muestra recortada con un borde blanco. Para quitar el fondo: en iPhone, mantén el dedo sobre la persona en la foto y elige *Copiar* o *Compartir*; en Samsung, *Extraer objeto*; o usa Canva o remove.bg. Mientras no tenga foto, cada competidor aparece con una silueta con signo de interrogación.
 
+## Estilo de fondo
+En **Ajustes → Personalización → Estilo de fondo de la pantalla**: color liso, mitad y mitad con los colores de las esquinas, mitad y mitad en diagonal, o degradado suave. Toca **Guardar personalización**.
+
 ## Multimedia (animador, diapositivas, videos)
 En la **Mesa de control → Multimedia**:
 - **Subir archivos**: imágenes (JPG, PNG, GIF), videos (MP4, WEBM, MOV), música (MP3, WAV) y diapositivas en **PDF**. Un PowerPoint se pasa a PDF con *Archivo → Exportar → PDF*. Se guardan en la carpeta `media/` y no necesitan internet.

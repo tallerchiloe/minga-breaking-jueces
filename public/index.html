@@ -215,7 +215,8 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 <style id="urban">
 /* URBANO: afiche callejero. Stickers con borde grueso, sombras duras, cinta adhesiva, puntos de spray. */
 :root{--hard:#111;--acc:#ffe14d}
-body{background-color:var(--bg);background-image:radial-gradient(color-mix(in srgb,var(--ink) 14%,transparent) 1.2px,transparent 1.6px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");background-size:14px 14px,160px 160px}
+body{background-color:var(--bg);background-image:radial-gradient(color-mix(in srgb,var(--ink) 14%,transparent) 1.2px,transparent 1.6px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");background-size:14px 14px,160px 160px;}
+body{background-image:radial-gradient(color-mix(in srgb,var(--ink) 14%,transparent) 1.2px,transparent 1.6px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),var(--bgx,none);background-size:14px 14px,160px 160px,cover;background-attachment:scroll,scroll,fixed}
 #gf .gs{color:transparent;-webkit-text-stroke:3px #000;font-style:normal}
 #gf .gm{text-shadow:6px 6px 0 rgba(0,0,0,.35)}
 h1{text-transform:uppercase;letter-spacing:.01em;text-shadow:3px 3px 0 var(--acc)}
@@ -365,6 +366,7 @@ function normBrand(d){d=d&&typeof d==='object'?d:{};const o={...BDEF};
   for(const k of ['bg','ink','red','blue','acc'])if(HEX.test(d[k]||''))o[k]=d[k];
   for(const k of ['na','nb'])if(typeof d[k]==='string'&&d[k].trim())o[k]=d[k].trim().slice(0,14);
   if(typeof d.words==='string')o.words=d.words.slice(0,200);
+  o.bgs=['solid','split','diag','grad'].includes(d.bgs)?d.bgs:'solid';
   if(Number.isFinite(+d.gop))o.gop=Math.max(0,Math.min(60,+d.gop));
   o.logo=typeof d.logo==='string'&&d.logo.startsWith('data:image/')?d.logo:'';
   o.tx={};if(d.tx&&typeof d.tx==='object')for(const [k,v] of Object.entries(d.tx).slice(0,60))if(/^[a-zA-Z0-9]{1,20}$/.test(k)&&typeof v==='string'&&v.trim())o.tx[k]=v.trim().slice(0,80);
@@ -376,15 +378,17 @@ function applyBrand(){
   const r=document.documentElement.style;for(const k of ['bg','ink','red','blue','acc'])r.setProperty('--'+k,BR[k]);
   const ws=BR.words.split(',').map(s=>s.trim()).filter(Boolean),gf=$('#gf');
   if(gf){gf.style.opacity=ws.length?(BR.gop/100):0;gf.querySelectorAll('span').forEach((s,i)=>{if(ws.length)s.textContent=ws[i%ws.length]})}
+  {const scr=/^#pantalla/.test(location.hash),g={split:'linear-gradient(90deg,var(--red) 0 34%,var(--blue) 66% 100%)',diag:'linear-gradient(110deg,var(--red) 0 42%,var(--blue) 58% 100%)',grad:'linear-gradient(90deg,var(--red),var(--blue))'}[BR.bgs];
+   document.body.style.setProperty('--bgx',scr&&g?g:'none');document.documentElement.classList.toggle('bgduo',!!(scr&&g))}
   const a=$('#hna'),b=$('#hnb');if(a)a.textContent=BR.na;if(b)b.textContent=BR.nb;
   document.querySelectorAll('img[src="logo.png"],img[data-lg]').forEach(im=>{im.dataset.lg='1';const s=BR.logo||'logo.png';if(im.getAttribute('src')!==s)im.src=s});
   const bl=$('#blogo');if(bl&&bl.dataset.v!==(BR.logo||'d')){bl.dataset.v=BR.logo||'d';bl.innerHTML='';const im=document.createElement('img');im.src=BR.logo||'logo.png';im.alt='';im.style.cssText='max-width:88%;max-height:88%';bl.appendChild(im)}
 }
 function fillBrandForm(){if(!$('#bf')||$('#bf').contains(document.activeElement)||brandDirty)return;
   for(const k of ['bg','ink','red','blue','acc'])$('#bc-'+k).value=BR[k];
-  $('#bn-a').value=BR.na;$('#bn-b').value=BR.nb;$('#bw').value=BR.words;$('#bo').value=BR.gop}
+  $('#bn-a').value=BR.na;$('#bn-b').value=BR.nb;$('#bw').value=BR.words;$('#bo').value=BR.gop;$('#bgs').value=BR.bgs}
 function readBrandForm(){const o={...BR};for(const k of ['bg','ink','red','blue','acc'])o[k]=$('#bc-'+k).value;
-  o.na=$('#bn-a').value.trim()||'Rojo';o.nb=$('#bn-b').value.trim()||'Azul';o.words=$('#bw').value;o.gop=+$('#bo').value;return normBrand(o)}
+  o.na=$('#bn-a').value.trim()||'Rojo';o.nb=$('#bn-b').value.trim()||'Azul';o.words=$('#bw').value;o.gop=+$('#bo').value;o.bgs=$('#bgs').value;return normBrand(o)}
 let bchain=Promise.resolve();
 function saveBrand(){const snap={...BR};brandDirty=false;bchain=bchain.then(()=>api('/api/brand',{pin:adminPin,brand:snap})).then(()=>toast('Personalización guardada')).catch(denied)}
 async function shrinkLogo(file){const url=URL.createObjectURL(file);try{const img=new Image();await new Promise((r,j)=>{img.onload=r;img.onerror=j;img.src=url});
@@ -733,6 +737,7 @@ function renderAdmin(){
           <label>Esquina 2<input type="color" id="bc-blue" data-k="blue"></label>
           <label>Acento<input type="color" id="bc-acc" data-k="acc"></label>
         </div>
+        <label style="margin-top:10px">Estilo de fondo de la pantalla<select id="bgs"><option value="solid">Color liso (Fondo)</option><option value="split">Mitad y mitad, colores de las esquinas</option><option value="diag">Mitad y mitad en diagonal</option><option value="grad">Degradado suave de esquina a esquina</option></select></label>
         <div class="row" style="margin-top:10px"><label>Nombre esquina 1<input id="bn-a" maxlength="14" placeholder="Rojo"></label><label>Nombre esquina 2<input id="bn-b" maxlength="14" placeholder="Azul"></label></div>
         <label style="margin-top:10px">Palabras del fondo, separadas por coma (vacío = sin fondo)<input id="bw" maxlength="200" placeholder="PAZ, UNIÓN, AMOR"></label>
         <label style="margin-top:10px">Intensidad del fondo<input type="range" id="bo" min="0" max="60" step="2"></label>
