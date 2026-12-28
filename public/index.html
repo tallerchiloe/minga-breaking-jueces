@@ -402,6 +402,7 @@ input,select,textarea{border:2.5px solid var(--hard);border-radius:6px}
 #mon-open{position:fixed;right:16px;bottom:16px;z-index:60;min-height:40px;padding:6px 14px;background:#111;color:#fff;border:0;border-radius:6px;box-shadow:4px 4px 0 var(--acc);font-weight:800}
 body.hasmon #v-admin{padding-bottom:230px}body.monbig #v-admin{padding-bottom:340px}
 .mshow.clear{background:transparent}
+.mfull.mimg{background:transparent}
 .sc-idle.rdy{position:absolute;inset:0}
 html.bgduo .mshow.soft{background:transparent}
 html.bgduo .mtext div{color:#fff;text-shadow:.05em .05em 0 #111,0 0 .3em rgba(0,0,0,.25)}
@@ -826,12 +827,12 @@ function renderShow(){const sc=$('#v-screen'),s=ev.show,m=s.kind==='media'?media
     else if(s.kind==='ready')inner=`<div class="sc-idle rdy"><div><span class="lgw" data-blk="idlelogo" style="display:block">${G('idlelogo')}<img class="bl" src="logo.png" alt=""></span><h1 data-blk="ready" style="font-size:clamp(28px,5vw,80px)">${G('ready')}${X('ready','Prepárense')}</h1></div></div>`;
     else if(s.kind==='text')inner=`<div class="mtext s${s.tsize}"><span class="mlg" data-blk="mlogo">${G('mlogo')}<img class="lg" src="logo.png" alt=""></span><div class="mtx" data-blk="mtext">${G('mtext')}<span>${esc(s.text)}</span></div></div>`;
     else if(!m)inner='';
-    else if(m.kind==='image')inner=`<img class="mfull" src="${mURL(m.id)}" alt="">`;
+    else if(m.kind==='image')inner=`<img class="mfull mimg" src="${mURL(m.id)}" alt="">`;
     else if(m.kind==='video')inner=`<video class="mfull" id="mvid" src="${mURL(m.id)}" playsinline></video>`;
     else if(m.kind==='audio')inner=`<div class="mtext s2"><span class="mlg" data-blk="mlogo">${G('mlogo')}<img class="lg" src="logo.png" alt=""></span><div class="mtx" data-blk="mtext">${G('mtext')}<span>♪ ${esc(m.name.replace(/\.[^.]+$/,''))}</span></div></div><audio id="mvid" src="${mURL(m.id)}"></audio>`;
     else if(m.kind==='pdf')inner=`<iframe class="mfull" src="${mURL(m.id)}#page=${s.page}&toolbar=0&navpanes=0&scrollbar=0&view=Fit" title="Diapositivas"></iframe>`;
     if(!canEd&&scrEdit)scrEdit=false;
-    sc.innerHTML=`<div class="mshow${s.kind==='timer'||s.kind==='ready'||s.kind==='roster'||s.kind==='judge'||s.kind==='judges'?' clear':s.kind==='text'||(m&&m.kind==='audio')?' soft':''}">${inner}</div>${ctl}`;
+    sc.innerHTML=`<div class="mshow${(m&&m.kind==='image')||s.kind==='timer'||s.kind==='ready'||s.kind==='roster'||s.kind==='judge'||s.kind==='judges'?' clear':s.kind==='text'||(m&&m.kind==='audio')?' soft':''}">${inner}</div>${ctl}`;
     applyPos();
   }
   const v=$('#mvid');if(v){v.muted=s.mute||MINI;v.loop=s.loop;
