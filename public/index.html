@@ -303,6 +303,16 @@ input,select,textarea{border:2.5px solid var(--hard);border-radius:6px}
 .mmb{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.mmb button{min-height:36px;padding:4px 10px;font-size:12px}
 .mmnow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
 .szc{display:none}
+/* jueces abajo, chicos, solo color */
+#v-screen .sc-top{padding-top:1.4vh;padding-bottom:.6vh}
+#v-screen .sc-top .lg{height:clamp(50px,12vh,130px)}
+#v-screen .sc-bot{padding:.6vh 3vw 1.6vh;display:flex;align-items:center;justify-content:center;gap:1.4vw;flex-wrap:wrap}
+#v-screen .sc-bot .status{font-size:clamp(11px,1.15vw,18px);margin:0;padding:.3em .8em}
+#v-screen .lights{gap:clamp(6px,.8vw,14px)}
+#v-screen .jc{width:auto;min-width:clamp(60px,7vw,120px);aspect-ratio:auto;height:clamp(28px,5vh,52px);padding:0 .9em;border-radius:999px;border:3px solid #111;background:#fff;box-shadow:.4vh .4vh 0 #111;display:flex;align-items:center;justify-content:center;gap:0}
+#v-screen .jc .jn{font:800 clamp(10px,1vw,16px)/1 'DM Sans',sans-serif;color:#111;text-transform:uppercase;letter-spacing:.04em;padding:0}
+#v-screen .jc.pa{background:var(--red);border-color:#111}#v-screen .jc.pb{background:var(--blue);border-color:#111}#v-screen .jc.pt{background:#777;border-color:#111}
+#v-screen .jc.pa .jn,#v-screen .jc.pb .jn,#v-screen .jc.pt .jn{color:#fff}
 .tmd{font-family:Anton,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .tmadm{font-size:64px;line-height:1;text-align:center;background:#111;color:#fff;border-radius:8px;padding:10px 0 12px;margin:4px 0 10px}
 .tmd.low{color:var(--acc)}.tmd.done{color:#ff3b3b;animation:tmb .6s steps(2) infinite}
@@ -327,7 +337,7 @@ input,select,textarea{border:2.5px solid var(--hard);border-radius:6px}
 .jp-card{height:auto!important;aspect-ratio:auto!important;width:min(70vh,50vw)}
 .jp-card .jcard{display:flex;flex-direction:column;height:auto}
 /* batalla: misma tarjeta que la lista de competidores */
-#v-screen .sc-mid{min-height:0;padding:1vh 0 1.5vh;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+#v-screen .sc-mid{min-height:0;padding:.5vh 0 1vh;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
 #v-screen .sc-mid .side{display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:stretch;padding:0;margin:0 2vw;height:100%;width:auto;aspect-ratio:4/5;max-width:100%;min-height:0;align-self:stretch;overflow:hidden;background:#fff;border:3px solid #111;border-radius:8px;box-shadow:.7vh .7vh 0 #111}
 #v-screen .sc-mid .side.r{justify-self:end;transform:rotate(-1deg)}
 #v-screen .sc-mid .side.b{justify-self:start;transform:rotate(1deg)}
@@ -586,10 +596,10 @@ function renderScreen(){
   const rev=ev.phase==='reveal',t=tally(vs),n=Math.max(ev.judges,vs.length);
   const cards=Array.from({length:n},(_,i)=>{
     const v=vs[i]&&vs[i][1];
-    if(!v)return `<div class="jc" style="--i:${i}"><span class="jp">·</span><span class="jn">${T('judge','Juez')} ${i+1}</span></div>`;
+    if(!v)return `<div class="jc" style="--i:${i}"><span class="jn">${esc(slotName(i+1))}</span></div>`;
     const lab=v.pick==='a'?esc(b.a):v.pick==='b'?esc(b.b):T('tieup','EMPATE'),k=vs[i][0],nw=seenP[k]!==v.pick?' nw':'';
     const lw=Math.max(...String(v.pick==='a'?b.a:v.pick==='b'?b.b:'EMPATE').split(/\s+/).map(w=>w.length)),fz=lw<=6?'':lw<=8?'font-size:clamp(12px,1.35vw,24px)':lw<=11?'font-size:clamp(11px,1.05vw,19px)':'font-size:clamp(10px,.85vw,15px)';
-    return `<div class="jc p${v.pick}${nw}" style="--i:${i}"><span class="jp" style="${fz}">${lab}</span><span class="jn">${esc(v.name)}</span></div>`;
+    return `<div class="jc p${v.pick}${nw}" style="--i:${i}"><span class="jn">${esc(v.name)}</span></div>`;
   }).join('');
   seenP=Object.fromEntries(vs.map(([k,v])=>[k,v.pick]));
   const st=ev.phase==='vote'?`<div class="status live" data-blk="status">${G('status')}${X('live','En vivo')} · ${t.a} – ${t.b}${t.t?' · '+t.t+' '+T('tie2','empate'):''} · ${vs.length}/${ev.judges} ${X('judges','jueces')}</div>`
