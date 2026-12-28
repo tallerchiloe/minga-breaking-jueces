@@ -306,6 +306,9 @@ input,select,textarea{border:2.5px solid var(--hard);border-radius:6px}
 #v-screen .sc-mid{min-height:0;padding:.5vh 0 1vh}
 #v-screen .side{display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:stretch;padding:0;min-height:0;overflow:hidden;border:clamp(4px,.8vh,9px) solid var(--red);border-radius:10px;box-shadow:.7vh .7vh 0 #111;background:#fff}
 #v-screen .side.b{border-color:var(--blue)}
+#v-screen .sc-mid .side{height:100%;aspect-ratio:3/4;width:auto;max-width:100%;justify-self:center;margin:0 1vw}
+#v-screen .side.r{justify-self:end}#v-screen .side.b{justify-self:start}
+#v-screen .side .nm{font-size:clamp(22px,6.5vh,80px)}
 #v-screen .sd-p{min-height:0;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(170deg,color-mix(in srgb,var(--red),#fff 15%),var(--red))}
 #v-screen .side.b .sd-p{background:linear-gradient(170deg,color-mix(in srgb,var(--blue),#fff 15%),var(--blue))}
 #v-screen .sd-p img{width:100%;height:100%;object-fit:cover;object-position:center 25%;display:block}
