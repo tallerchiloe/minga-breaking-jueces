@@ -142,7 +142,7 @@ class H(BaseHTTPRequestHandler):
                 end = time.time() + 25
                 while state["v"] <= since and time.time() < end:
                     lock.wait(end - time.time())
-                out = {"v": state["v"], "pv": state["pv"], "bv": state["bv"], "mv": state["mv"], "ev": state["ev"], "votes": state["votes"]}
+                out = {"v": state["v"], "pv": state["pv"], "bv": state["bv"], "mv": state["mv"], "ev": state["ev"], "votes": state["votes"], "now": int(time.time() * 1000)}
             return self.send_json(out)
         if u.path == "/api/photos":
             with lock:

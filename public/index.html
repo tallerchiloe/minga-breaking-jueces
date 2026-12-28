@@ -149,6 +149,7 @@ body>section{position:relative;z-index:1}
 @media(max-width:600px){.side{margin:1vh 1vw;border-radius:16px;padding:3vw}.vsx{padding:0}}
 </style>
 <section id="v-screen" hidden></section>
+<div id="tmo" hidden><span class="tmd">00:00</span></div>
 <div id="wipe" hidden><div class="wp"></div><img class="wl" src="logo.png" alt=""></div>
 
 <style>
@@ -302,6 +303,20 @@ input,select,textarea{border:2.5px solid var(--hard);border-radius:6px}
 .mmb{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.mmb button{min-height:36px;padding:4px 10px;font-size:12px}
 .mmnow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
 .szc{display:none}
+.tmd{font-family:Anton,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.tmadm{font-size:64px;line-height:1;text-align:center;background:#111;color:#fff;border-radius:8px;padding:10px 0 12px;margin:4px 0 10px}
+.tmd.low{color:var(--acc)}.tmd.done{color:#ff3b3b;animation:tmb .6s steps(2) infinite}
+@keyframes tmb{50%{opacity:.25}}
+.tmmode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.tmpre{display:flex;flex-wrap:wrap;gap:6px}.tmpre button{min-height:36px;padding:4px 10px}
+.tmcus{display:flex;gap:6px;align-items:center}.tmcus input{width:70px;min-height:36px;padding:4px 8px}
+.tmfull{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh}
+.tmfull .lg{height:16vh;width:auto}
+.tmbig .tmd{display:inline-block;font-size:min(42vh,26vw);line-height:1;color:#fff;background:#111;padding:.04em .2em .02em;border-radius:.06em;box-shadow:.05em .05em 0 var(--acc)}
+.tmbig .tmd.low{color:var(--acc)}.tmbig .tmd.done{color:#ff3b3b}
+#tmo{position:fixed;right:2vw;top:16vh;z-index:30;pointer-events:none}
+#tmo .tmd{display:block;font-size:clamp(28px,8vh,96px);line-height:1;color:#fff;background:#111;padding:.06em .25em .02em;border:3px solid #fff;border-radius:8px;box-shadow:.6vh .6vh 0 var(--acc)}
+#tmo .tmd.low{color:var(--acc)}#tmo .tmd.done{color:#ff3b3b}
 /* fotos cuadradas (1:1) en lista de competidores y jueces */
 .jall .ros-g{align-content:center;align-items:flex-start}
 .jc-p img{object-fit:cover}
@@ -352,7 +367,7 @@ input,select,textarea{border:2.5px solid var(--hard);border-radius:6px}
 #wipe{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
 #wipe .wp{position:absolute;top:-10%;bottom:-10%;left:-25%;width:150%;transform:translateX(-130%) skewX(-14deg);background:linear-gradient(90deg,var(--red) 0 30%,var(--blue) 70% 100%);box-shadow:0 0 0 1.2vw var(--acc),0 0 0 2vw #111}
 #wipe .wl{position:absolute;left:50%;top:50%;height:30vh;width:auto;opacity:0;transform:translate(-50%,-50%);filter:drop-shadow(0 6px 18px rgba(0,0,0,.35))}
-.srcs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.srcs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
 @media (max-width:900px){.srcs{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:520px){.srcs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .srcs button{min-height:58px;font-family:Anton,sans-serif;font-weight:400;font-size:20px;letter-spacing:.03em;text-transform:uppercase}
 #v-admin button.sel{background:var(--acc)!important;color:#111!important;border-color:#111!important;outline:3px solid #111;outline-offset:-3px;position:relative}
@@ -401,18 +416,19 @@ const DEF={title:'La Minga Breaking',judges:3,allowTie:false,battles:[],current:
 const BDEF={bg:'#1dc4b6',ink:'#08201e',red:'#e3221c',blue:'#1d44d8',na:'Rojo',nb:'Azul',words:'PAZ, UNIÓN, AMOR, MUCHA DIVERSIÓN',gop:20,logo:'',tx:{},pos:{},sz:{},acc:'#ffe14d',net:{ssid:'',pass:''}};
 let BR={...BDEF},bv=0,brandDirty=false;
 let aTab=null;
-let media=[],mv=0,mmPrev='';
+let media=[],mv=0,mmPrev='',srvOff=0,tmBeeped='';
 let appOff=false,kArm=false,revKey='',revDone=false,revTimer=null,photos={},photoV=0,upT=null,jLl=false,seenP={},ev=norm({}),votes={},online=false,ver=0,pv=0,info=null,ready=false,lastScreenSig='',delArm=null;
 const MINI=new URLSearchParams(location.search).has('mini');if(MINI)document.documentElement.classList.add('mini');
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let judgeName=store.get('bk-judge')||'';
 
-function normShow(s){if(!s||typeof s!=='object'||!['media','text','black','roster','judge','judges','ready'].includes(s.kind))return null;
+function normTm(t){t=t&&typeof t==='object'?t:{};return {mode:t.mode==='up'?'up':'down',dur:Math.min(359999,Math.max(1,parseInt(t.dur)||60)),run:!!t.run,start:+t.start||0,acc:Math.max(0,+t.acc||0),ov:!!t.ov}}
+function normShow(s){if(!s||typeof s!=='object'||!['media','text','black','roster','judge','judges','ready','timer'].includes(s.kind))return null;
   return {kind:s.kind,id:String(s.id||'').slice(0,160),page:Math.max(1,parseInt(s.page)||1),tok:+s.tok||0,play:s.play!==false,mute:!!s.mute,loop:!!s.loop,text:String(s.text||'').slice(0,400),tsize:[1,2,3].includes(+s.tsize)?+s.tsize:2,n:Math.min(9,Math.max(1,parseInt(s.n)||1))}}
 function norm(d){
   d=d&&typeof d==='object'?d:{};
   const b=Array.isArray(d.battles)?d.battles.filter(x=>x&&typeof x==='object').map(x=>({id:String(x.id||''),round:String(x.round||''),a:String(x.a||''),b:String(x.b||''),winner:['a','b','t'].includes(x.winner)?x.winner:null,score:String(x.score||''),r:Number.isInteger(x.r)?x.r:null,m:Number.isInteger(x.m)?x.m:null,g:String(x.g||'')})):[];
-  return {title:String(d.title||DEF.title),judges:Math.min(9,Math.max(1,+d.judges||3)),allowTie:!!d.allowTie,battles:b,current:d.current?String(d.current):null,phase:['wait','vote','reveal'].includes(d.phase)?d.phase:'wait',key:String(d.key||''),bk:!!d.bk,qr:!!d.qr,show:normShow(d.show),wt:+d.wt||0,jd:Array.isArray(d.jd)?d.jd.slice(0,9).map(s=>String(s||'').trim().slice(0,60)):[],jn:Array.isArray(d.jn)?d.jn.slice(0,9).map(s=>String(s||'').trim().slice(0,30)):[],roster:Array.isArray(d.roster)?[...new Set(d.roster.map(s=>String(s).trim().slice(0,40)).filter(Boolean))].slice(0,128):[],adv:d.adv&&typeof d.adv==='object'?{id:String(d.adv.id||''),s:d.adv.s==='b'?'b':'a',name:String(d.adv.name||''),round:String(d.adv.round||'')}:null};
+  return {title:String(d.title||DEF.title),judges:Math.min(9,Math.max(1,+d.judges||3)),allowTie:!!d.allowTie,battles:b,current:d.current?String(d.current):null,phase:['wait','vote','reveal'].includes(d.phase)?d.phase:'wait',key:String(d.key||''),bk:!!d.bk,qr:!!d.qr,show:normShow(d.show),tm:normTm(d.tm),wt:+d.wt||0,jd:Array.isArray(d.jd)?d.jd.slice(0,9).map(s=>String(s||'').trim().slice(0,60)):[],jn:Array.isArray(d.jn)?d.jn.slice(0,9).map(s=>String(s||'').trim().slice(0,30)):[],roster:Array.isArray(d.roster)?[...new Set(d.roster.map(s=>String(s).trim().slice(0,40)).filter(Boolean))].slice(0,128):[],adv:d.adv&&typeof d.adv==='object'?{id:String(d.adv.id||''),s:d.adv.s==='b'?'b':'a',name:String(d.adv.name||''),round:String(d.adv.round||'')}:null};
 }
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
 const okImg=v=>typeof v==='string'&&v.startsWith('data:image/');
@@ -681,12 +697,31 @@ const mURL=id=>'/media/'+encodeURIComponent(id);
 const mThumb=m=>m.kind==='image'?`<img src="${mURL(m.id)}" alt="">`:m.kind==='video'?`<video src="${mURL(m.id)}#t=0.5" muted preload="metadata"></video>`:`<span>${m.kind==='pdf'?'PDF':'♪'}</span>`;
 function showMedia(id){const m=media.find(x=>x.id===id);if(!m)return;if(ev.show&&ev.show.kind==='media'&&ev.show.id===id)return;saveEv({show:{kind:'media',id,page:1,tok:Date.now(),play:true,mute:false,loop:m.kind==='audio'},bk:false,qr:false})}
 function setShow(p){if(!ev.show)return;saveEv({show:{...ev.show,...p}})}
+const srvNow=()=>Date.now()+srvOff;
+const tmEl=()=>{const t=ev.tm;return t.acc+(t.run?Math.max(0,srvNow()-t.start):0)};
+const fmtT=s=>{s=Math.max(0,s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(x).padStart(2,'0')};
+function tmState(){const t=ev.tm,el=tmEl();if(t.mode==='up')return {txt:fmtT(Math.floor(el/1000)),done:false,low:false};
+  const rem=t.dur*1000-el,s=Math.ceil(rem/1000);return {txt:fmtT(s),done:rem<=0,low:rem>0&&s<=10}}
+function tmSet(p){saveEv({tm:{...ev.tm,...p}})}
+function tmStart(){const t=ev.tm;if(t.run)return;let acc=t.acc;if(t.mode==='down'&&acc>=t.dur*1000)acc=0;tmSet({run:true,start:srvNow(),acc})}
+function tmPause(){if(!ev.tm.run)return;tmSet({run:false,acc:tmEl()})}
+function tmReset(){tmSet({run:false,acc:0,start:0})}
+function beep(f,d){try{const A=window.__ac||(window.__ac=new (window.AudioContext||window.webkitAudioContext)());const o=A.createOscillator(),g=A.createGain();o.frequency.value=f;o.type='square';g.gain.value=.08;o.connect(g);g.connect(A.destination);o.start();o.stop(A.currentTime+d)}catch(e){}}
+function tmTick(){const st=tmState();
+  document.querySelectorAll('.tmd').forEach(x=>{if(x.textContent!==st.txt)x.textContent=st.txt;x.classList.toggle('done',st.done);x.classList.toggle('low',st.low)});
+  const pl=$('#tm-play');if(pl){const r=ev.tm.run&&!st.done;pl.textContent=r?'⏸ Pausar':'▶ Iniciar';pl.classList.toggle('sel',r)}
+  const ov=$('#tmo');if(ov){const want=location.hash==='#pantalla'&&ev.tm.ov&&!(ev.show&&ev.show.kind==='timer');ov.hidden=!want}
+  if(location.hash==='#pantalla'&&!MINI&&ev.tm.mode==='down'&&ev.tm.run){const k=ev.tm.start+'|'+st.txt;
+    if(st.done&&tmBeeped!==ev.tm.start+'|end'){tmBeeped=ev.tm.start+'|end';beep(880,.8)}
+    else if(st.low&&!st.done&&+st.txt.slice(-2)<=3&&tmBeeped!==k){tmBeeped=k;beep(660,.15)}}}
+setInterval(tmTick,200);
 function curSrc(){const s=ev.show;if(s)return s.kind==='media'?'media':s.kind;if(ev.qr)return 'qr';if(ev.bk||!curB())return 'bk';return 'battle'}
-const SRC_TXT={ready:'Prepárense',judge:'la presentación de un juez',judges:'todos los jueces',battle:'la batalla',bk:'las llaves',roster:'la lista de competidores',qr:'los QR para conectar jueces',black:'pantalla en negro',text:'el mensaje del animador',media:'un archivo'};
+const SRC_TXT={timer:'el cronómetro',ready:'Prepárense',judge:'la presentación de un juez',judges:'todos los jueces',battle:'la batalla',bk:'las llaves',roster:'la lista de competidores',qr:'los QR para conectar jueces',black:'pantalla en negro',text:'el mensaje del animador',media:'un archivo'};
 function setSrc(k){if(k===curSrc())return;
   if(k==='battle'){if(!curB()){toast('Primero elige una batalla en “Próximas batallas”');return}saveEv({show:null,bk:false,qr:false})}
   if(k==='bk')saveEv({show:null,bk:true,qr:false});
   if(k==='ready')saveEv({show:{kind:'ready'},bk:false,qr:false});
+  if(k==='timer')saveEv({show:{kind:'timer'},bk:false,qr:false});
   if(k==='roster')saveEv({show:{kind:'roster'},bk:false,qr:false});
   if(k==='qr')saveEv({show:null,bk:false,qr:true});
   if(k==='black')saveEv({show:{kind:'black'},bk:false,qr:false})}
@@ -694,6 +729,11 @@ function updSrc(){const c=curSrc();document.querySelectorAll('[data-src]').forEa
   const mg=$('#mm-go');if(mg)mg.classList.toggle('sel',c==='text');
   document.querySelectorAll('[data-jshow]').forEach(x=>x.classList.toggle('sel',c==='judge'&&ev.show.n===+x.dataset.jshow));
   document.querySelectorAll('[data-jall]').forEach(x=>x.classList.toggle('sel',c==='judges'));
+  const to=$('#tm-ov');if(to)to.classList.toggle('sel',ev.tm.ov);
+  document.querySelectorAll('[data-tmmode]').forEach(x=>x.classList.toggle('sel',ev.tm.mode===x.dataset.tmmode));
+  const tp=$('#tm-pre');if(tp)tp.style.display=ev.tm.mode==='down'?'':'none';
+  document.querySelectorAll('[data-tmp]').forEach(x=>x.classList.toggle('sel',ev.tm.mode==='down'&&ev.tm.dur===+x.dataset.tmp));
+  tmTick();
   const n=$('#src-note');if(n)n.innerHTML='Ahora en pantalla: <b>'+SRC_TXT[c]+'</b>. Toca otra opción y cambia al instante.';
   const q=$('#cx-scr');if(q){q.textContent='Mostrar los QR en la pantalla';q.classList.toggle('sel',c==='qr')}}
 function renderMedia(){const now=$('#mm-now');if(!now)return;
@@ -744,7 +784,7 @@ function renderJP(){const box=$('#jp-list');if(!box)return;
 function toggleRoster(){saveEv(ev.show&&ev.show.kind==='roster'?{show:null}:{show:{kind:'roster'},bk:false,qr:false})}
 function renderShow(){const sc=$('#v-screen'),s=ev.show,m=s.kind==='media'?media.find(x=>x.id===s.id):null;
   const key=JSON.stringify([s.kind,s.id,s.page,s.text,s.tsize,s.tok,m&&m.kind,scrEdit,!!adminPin,s.kind==='roster'?[rosterNames(),photoV,ev.battles.map(x=>x.winner),BR.tx&&BR.tx.roster]:s.kind==='judge'||s.kind==='judges'?[s.n,ev.judges,ev.jn,ev.jd,photoV]:s.kind==='ready'?[BR.tx&&BR.tx.ready]:0]);
-  const canEd=s.kind==='ready'||s.kind==='text'||s.kind==='roster'||s.kind==='judge'||s.kind==='judges'||(m&&m.kind==='audio');
+  const canEd=s.kind==='timer'||s.kind==='ready'||s.kind==='text'||s.kind==='roster'||s.kind==='judge'||s.kind==='judges'||(m&&m.kind==='audio');
   const ctl=`<button class="fs" id="fsb">Pantalla completa</button><a class="back" href="#">Menú</a>${adminPin&&canEd&&!MINI?`<button class="fs ed" id="scedit">${scrEdit?'Terminar edición':'Editar pantalla'}</button>`:''}`
     +(scrEdit&&canEd?`<div class="edbar"><b>Modo edición</b><span>✥ mover · A− A+ tamaño</span><button id="screset">Restablecer todo</button><button id="scdone">Listo</button></div>`:'');
   if(sc.dataset.showKey!==key){sc.dataset.showKey=key;lastScreenSig='';
@@ -753,6 +793,7 @@ function renderShow(){const sc=$('#v-screen'),s=ev.show,m=s.kind==='media'?media
     else if(s.kind==='roster')inner=rosterHTML();
     else if(s.kind==='judge')inner=judgeHTML(s.n);
     else if(s.kind==='judges')inner=judgesHTML();
+    else if(s.kind==='timer')inner=`<div class="tmfull"><span class="tmlg" data-blk="tmlogo">${G('tmlogo')}<img class="lg" src="logo.png" alt=""></span><div class="tmbig" data-blk="tmbig">${G('tmbig')}<span class="tmd">${tmState().txt}</span></div></div>`;
     else if(s.kind==='ready')inner=`<div class="sc-idle rdy"><div><span class="lgw" data-blk="idlelogo" style="display:block">${G('idlelogo')}<img class="bl" src="logo.png" alt=""></span><h1 data-blk="ready" style="font-size:clamp(28px,5vw,80px)">${G('ready')}${X('ready','Prepárense')}</h1></div></div>`;
     else if(s.kind==='text')inner=`<div class="mtext s${s.tsize}"><span class="mlg" data-blk="mlogo">${G('mlogo')}<img class="lg" src="logo.png" alt=""></span><div class="mtx" data-blk="mtext">${G('mtext')}<span>${esc(s.text)}</span></div></div>`;
     else if(!m)inner='';
@@ -761,7 +802,7 @@ function renderShow(){const sc=$('#v-screen'),s=ev.show,m=s.kind==='media'?media
     else if(m.kind==='audio')inner=`<div class="mtext s2"><span class="mlg" data-blk="mlogo">${G('mlogo')}<img class="lg" src="logo.png" alt=""></span><div class="mtx" data-blk="mtext">${G('mtext')}<span>♪ ${esc(m.name.replace(/\.[^.]+$/,''))}</span></div></div><audio id="mvid" src="${mURL(m.id)}"></audio>`;
     else if(m.kind==='pdf')inner=`<iframe class="mfull" src="${mURL(m.id)}#page=${s.page}&toolbar=0&navpanes=0&scrollbar=0&view=Fit" title="Diapositivas"></iframe>`;
     if(!canEd&&scrEdit)scrEdit=false;
-    sc.innerHTML=`<div class="mshow${s.kind==='ready'||s.kind==='roster'||s.kind==='judge'||s.kind==='judges'?' clear':s.kind==='text'||(m&&m.kind==='audio')?' soft':''}">${inner}</div>${ctl}`;
+    sc.innerHTML=`<div class="mshow${s.kind==='timer'||s.kind==='ready'||s.kind==='roster'||s.kind==='judge'||s.kind==='judges'?' clear':s.kind==='text'||(m&&m.kind==='audio')?' soft':''}">${inner}</div>${ctl}`;
     applyPos();
   }
   const v=$('#mvid');if(v){v.muted=s.mute||MINI;v.loop=s.loop;
@@ -781,13 +822,20 @@ function renderAdmin(){
     <nav class="tabs" role="tablist"><button type="button" data-tab="control">Transmisión</button><button type="button" data-tab="llaves">Inscripción y llaves</button><button type="button" data-tab="jpres">Presentar jueces</button><button type="button" data-tab="ajustes">Jueces y ajustes</button></nav>
     <section data-t="control">
     <div class="card srcc" style="margin-top:14px"><h2>¿Qué se ve en la pantalla?</h2>
-      <div class="srcs"><button type="button" data-src="ready">Prepárense</button><button type="button" data-src="battle">Batalla</button><button type="button" data-src="bk">Llaves</button><button type="button" data-src="roster">Competidores</button><button type="button" data-src="qr">QR jueces</button><button type="button" data-src="black">Negro</button></div>
+      <div class="srcs"><button type="button" data-src="ready">Prepárense</button><button type="button" data-src="battle">Batalla</button><button type="button" data-src="bk">Llaves</button><button type="button" data-src="roster">Competidores</button><button type="button" data-src="timer">Cronómetro</button><button type="button" data-src="qr">QR jueces</button><button type="button" data-src="black">Negro</button></div>
       <p class="small muted" id="src-note" style="margin:8px 0 0"></p></div>
     <div class="grid2">
     <div style="display:grid;gap:18px;align-content:start"><div id="a-dyn"></div>
       <div class="card" id="a-next"></div>
     </div>
     <div style="display:grid;gap:18px;align-content:start">
+      <div class="card tmc"><h2>Cronómetro</h2>
+        <div class="tmd tmadm">01:00</div>
+        <div class="tmmode"><button type="button" data-tmmode="down">Cuenta regresiva</button><button type="button" data-tmmode="up">Cronómetro</button></div>
+        <div class="tmpre" id="tm-pre"><button type="button" data-tmp="30">0:30</button><button type="button" data-tmp="45">0:45</button><button type="button" data-tmp="60">1:00</button><button type="button" data-tmp="90">1:30</button><button type="button" data-tmp="120">2:00</button><button type="button" data-tmp="300">5:00</button><button type="button" data-tmp="600">10:00</button>
+          <span class="tmcus"><input id="tm-m" type="number" min="0" max="599" placeholder="min" aria-label="Minutos"><input id="tm-s" type="number" min="0" max="59" placeholder="seg" aria-label="Segundos"><button type="button" id="tm-set">Poner</button></span></div>
+        <div class="acts" style="margin-top:10px"><button type="button" class="go" id="tm-play">▶ Iniciar</button><button type="button" id="tm-reset">⟲ Reiniciar</button><button type="button" id="tm-plus">+10 seg</button><button type="button" id="tm-minus">−10 seg</button></div>
+        <div class="acts" style="margin-top:10px"><button type="button" data-src="timer" style="grid-column:1/-1">Cronómetro en pantalla completa</button><button type="button" id="tm-ov" style="grid-column:1/-1">Cronómetro chico en la esquina de la pantalla</button></div></div>
       <div class="card" id="mm-now" hidden></div>
       <form class="card" id="mmf"><h2>Mensaje del animador</h2>
         <p class="small" style="margin:0 0 8px">Un texto grande en la pantalla: receso, próxima batalla, auspiciadores…</p>
@@ -1008,6 +1056,14 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(mm==='next'||mm==='prev'){const i=media.findIndex(x=>x.id===ev.show.id);if(i<0||!media.length)return;const n=media[(i+(mm==='next'?1:-1)+media.length)%media.length];showMedia(n.id)}
 });
 document.addEventListener('click',e=>{const r=e.target.closest('[data-src]');if(r){setSrc(r.dataset.src);return}
+  const tb=e.target.closest('button');if(tb){
+    if(tb.id==='tm-play'){ev.tm.run&&!tmState().done?tmPause():tmStart();return}
+    if(tb.id==='tm-reset'){tmReset();return}
+    if(tb.id==='tm-plus'||tb.id==='tm-minus'){const d=tb.id==='tm-plus'?1:-1;if(ev.tm.mode==='down')tmSet({dur:Math.max(1,ev.tm.dur+10*d)});else tmSet({acc:Math.max(0,ev.tm.acc+10000*d)});return}
+    if(tb.id==='tm-ov'){tmSet({ov:!ev.tm.ov});return}
+    if(tb.id==='tm-set'){const m=parseInt($('#tm-m').value)||0,s=parseInt($('#tm-s').value)||0,t=m*60+s;if(t<1){toast('Escribe minutos o segundos');return}tmSet({mode:'down',dur:t,run:false,acc:0});return}
+    if(tb.dataset.tmp){tmSet({mode:'down',dur:+tb.dataset.tmp,run:false,acc:0});return}
+    if(tb.dataset.tmmode){if(ev.tm.mode!==tb.dataset.tmmode)tmSet({mode:tb.dataset.tmmode,run:false,acc:0});return}}
   const js=e.target.closest('[data-jshow]');if(js){const n=+js.dataset.jshow;if(!(ev.show&&ev.show.kind==='judge'&&ev.show.n===n))saveEv({show:{kind:'judge',n},bk:false,qr:false});return}
   const ja=e.target.closest('[data-jall]');if(ja){if(!(ev.show&&ev.show.kind==='judges'))saveEv({show:{kind:'judges'},bk:false,qr:false});return}
   const ju=e.target.closest('[data-jup]');if(ju){upT=['j-'+ju.dataset.jup,'a'];const f=$('#upf');f.value='';f.click();return}});
@@ -1088,6 +1144,7 @@ document.addEventListener('click',e=>{
       const j=await r.json();
       if(j.v!==ver){ver=j.v;ev=norm(j.ev||{});votes=j.votes&&typeof j.votes==='object'?j.votes:{}}
       if(j.bv!==bv){bv=j.bv;try{const q=await (await fetch('/api/brand',{cache:'no-store'})).json();if(!brandDirty){BR=normBrand(q.brand)}}catch(e){}}
+      if(j.now)srvOff=j.now-Date.now();
       if(j.mv!==mv){mv=j.mv;try{const q=await (await fetch('/api/media',{cache:'no-store'})).json();media=Array.isArray(q.media)?q.media:[]}catch(e){}}
       if(j.pv!==pv){pv=j.pv;try{const p=await (await fetch('/api/photos',{cache:'no-store'})).json();photos=p.photos||{};photoV++}catch(e){}}
       online=true;ready=true;render();

@@ -79,6 +79,9 @@ Usa fotos **cuadradas de 800 × 800 px**. Se muestran completas, sin deformar, e
 ## Transición
 Cada vez que cambia lo que se ve en la pantalla, pasa una cortina con el degradado de los colores de las esquinas y el logo. Se puede apagar o cambiar su velocidad (rápida, normal, lenta, muy lenta) en **Jueces y ajustes → Personalización**, y probarla con **Probar transición en la pantalla**.
 
+## Cronómetro
+En **Transmisión → Cronómetro**: cuenta regresiva (0:30, 0:45, 1:00, 1:30, 2:00, 5:00, 10:00 o el tiempo que escribas) o cronómetro normal. Iniciar/Pausar, Reiniciar, ±10 seg. Se puede mostrar **en pantalla completa** o **chico en la esquina** encima de lo que se esté viendo. En los últimos 10 segundos se pone amarillo, suena un pitido en 3-2-1 y al llegar a cero parpadea en rojo.
+
 ## Multimedia (animador, diapositivas, videos)
 En la **Mesa de control → Transmisión**:
 - **Subir archivos**: imágenes (JPG, PNG, GIF), videos (MP4, WEBM, MOV), música (MP3, WAV) y diapositivas en **PDF**. Un PowerPoint se pasa a PDF con *Archivo → Exportar → PDF*. Se guardan en la carpeta `media/` y no necesitan internet.
