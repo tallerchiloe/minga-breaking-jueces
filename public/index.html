@@ -777,9 +777,28 @@ function renderMedia(){const now=$('#mm-now');if(!now)return;
         ${m.kind==='pdf'?`<button type="button" data-mm="pgp">◀ Página</button><button type="button" data-mm="pgn">Página ▶</button>`:''}
         ${vid?`<button type="button" data-mm="play">${s.play?'⏸ Pausar':'▶ Reproducir'}</button><button type="button" data-mm="restart">⟲ Desde el inicio</button><button type="button" data-mm="mute" class="${s.mute?'':'sel'}">Sonido</button><button type="button" data-mm="loop" class="${s.loop?'sel':''}">Repetir</button>`:''}</div>`}
     $('#mm-list').innerHTML=media.length?media.map((x,i)=>`<div class="mmi${s&&s.kind==='media'&&s.id===x.id?' on':''}"><div class="mmth">${mThumb(x)}</div><div style="min-width:0"><div class="mmn">${esc(x.name)}</div><div class="small muted">${x.kind==='image'?'Imagen':x.kind==='video'?'Video':x.kind==='pdf'?'PDF':'Audio'} · ${fmtSize(x.size)}</div>
-      <div class="mmb"><button type="button" class="${s&&s.kind==='media'&&s.id===x.id?'sel':'go'}" data-mshow="${esc(x.id)}">Mostrar</button><button type="button" data-mup="${i}" ${i?'':'disabled'} title="Subir">▲</button><button type="button" data-mdown="${i}" ${i<media.length-1?'':'disabled'} title="Bajar">▼</button><button type="button" data-mdel="${esc(x.id)}">Quitar</button></div></div></div>`).join(''):'<p class="small muted" style="margin:10px 0 0">Todavía no hay archivos.</p>';
+      <div class="mmb"><button type="button" class="${s&&s.kind==='media'&&s.id===x.id?'sel':'go'}" data-mshow="${esc(x.id)}">Mostrar</button><button type="button" data-mup="${i}" ${i?'':'disabled'} title="Subir">▲</button><button type="button" data-mdown="${i}" ${i<media.length-1?'':'disabled'} title="Bajar">▼</button>${x.kind==='image'?`<button type="button" data-mbg="${esc(x.id)}">Quitar fondo blanco</button>`:''}<button type="button" data-mdel="${esc(x.id)}">Quitar</button></div></div></div>`).join(''):'<p class="small muted" style="margin:10px 0 0">Todavía no hay archivos.</p>';
   }
 }
+async function removeWhiteBg(id){const m=media.find(x=>x.id===id);if(!m)return;toast('Quitando el fondo blanco…');
+  try{const img=new Image();img.src=mURL(id)+'?t='+Date.now();await img.decode();
+    const k=Math.min(1,2000/Math.max(img.naturalWidth,img.naturalHeight)),W=Math.round(img.naturalWidth*k),H=Math.round(img.naturalHeight*k);
+    const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(img,0,0,W,H);
+    const d=g.getImageData(0,0,W,H),p=d.data,N=W*H,mn=new Uint8Array(N),lab=new Int32Array(N),q=new Int32Array(N);
+    for(let i=0;i<N;i++){mn[i]=Math.min(p[i*4],p[i*4+1],p[i*4+2]);if(p[i*4+3]<20)mn[i]=255}
+    const rm=new Uint8Array(N);let cur=0;
+    for(let s=0;s<N;s++){if(mn[s]<=225||lab[s])continue;cur++;let h0=0,t0=0,border=false;q[t0++]=s;lab[s]=cur;
+      while(h0<t0){const i=q[h0++],x=i%W,y=(i-x)/W;if(x===0||y===0||x===W-1||y===H-1)border=true;
+        if(x>0&&!lab[i-1]&&mn[i-1]>225){lab[i-1]=cur;q[t0++]=i-1}if(x<W-1&&!lab[i+1]&&mn[i+1]>225){lab[i+1]=cur;q[t0++]=i+1}
+        if(y>0&&!lab[i-W]&&mn[i-W]>225){lab[i-W]=cur;q[t0++]=i-W}if(y<H-1&&!lab[i+W]&&mn[i+W]>225){lab[i+W]=cur;q[t0++]=i+W}}
+      if(border||t0>N*.00075)for(let j=0;j<t0;j++)rm[q[j]]=1}
+    let edge=rm.slice();for(let it=0;it<2;it++){const nx=edge.slice();for(let i=0;i<N;i++){if(edge[i])continue;const x=i%W;if((x>0&&edge[i-1])||(x<W-1&&edge[i+1])||(i>=W&&edge[i-W])||(i<N-W&&edge[i+W]))nx[i]=2}edge=nx}
+    for(let i=0;i<N;i++){if(rm[i])p[i*4+3]=0;else if(edge[i]===2){const w=Math.max(0,Math.min(1,(mn[i]-160)/95));p[i*4+3]=Math.min(p[i*4+3],Math.round(255*(1-w)))}}
+    g.putImageData(d,0,0);const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    const nm=m.name.replace(/\.[^.]+$/,'')+' sin fondo.png';
+    const x=new XMLHttpRequest();x.open('POST','/api/media-upload');x.setRequestHeader('X-Pin',adminPin);x.setRequestHeader('X-Name',encodeURIComponent(nm));
+    x.onload=()=>{if(x.status===200)toast('Listo: se agregó “'+nm+'”');else toast('No se pudo guardar la imagen sin fondo')};x.onerror=()=>toast('No se pudo guardar la imagen sin fondo');x.send(blob)}
+  catch(e){toast('No se pudo procesar esa imagen')}}
 function uploadFiles(files){const list=[...files];if(!list.length)return;let i=0;const pr=$('#mm-prog');
   const next=()=>{if(i>=list.length){pr.textContent='Listo: '+list.length+' archivo(s) subido(s).';return}
     const f=list[i++],x=new XMLHttpRequest();x.open('POST','/api/media-upload');x.setRequestHeader('X-Pin',adminPin);x.setRequestHeader('X-Name',encodeURIComponent(f.name));
@@ -1070,6 +1089,7 @@ window.addEventListener('hashchange',route);
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.id==='mm-up'){const f=$('#mm-file');f.value='';f.click();return}
   if(t.dataset.mshow){showMedia(t.dataset.mshow);return}
+  if(t.dataset.mbg){removeWhiteBg(t.dataset.mbg);return}
   if(t.dataset.mup!=null&&t.dataset.mup!==''){const i=+t.dataset.mup;if(i>0){const ids=media.map(x=>x.id);[ids[i-1],ids[i]]=[ids[i],ids[i-1]];api('/api/media-order',{pin:adminPin,ids}).catch(denied)}return}
   if(t.dataset.mdown!=null&&t.dataset.mdown!==''){const i=+t.dataset.mdown;if(i<media.length-1){const ids=media.map(x=>x.id);[ids[i+1],ids[i]]=[ids[i],ids[i+1]];api('/api/media-order',{pin:adminPin,ids}).catch(denied)}return}
   if(t.dataset.mdel){if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='¿Seguro?';setTimeout(()=>{if(t.isConnected){t.dataset.arm='';t.textContent='Quitar'}},3000);return}
