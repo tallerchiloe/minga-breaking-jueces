@@ -369,7 +369,7 @@ input,select,textarea{border:2.5px solid var(--hard);border-radius:6px}
 #wipe .wl{position:absolute;left:50%;top:50%;height:30vh;width:auto;opacity:0;transform:translate(-50%,-50%);filter:drop-shadow(0 6px 18px rgba(0,0,0,.35))}
 .srcs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
 @media (max-width:900px){.srcs{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:520px){.srcs{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.srcs button{min-height:58px;font-family:Anton,sans-serif;font-weight:400;font-size:20px;letter-spacing:.03em;text-transform:uppercase}
+.srcs button{min-height:58px;font-family:Anton,sans-serif;font-weight:400;font-size:clamp(13px,1.3vw,19px);letter-spacing:.02em;text-transform:uppercase;padding:6px 4px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.05;min-width:0;overflow:hidden;overflow-wrap:anywhere}
 #v-admin button.sel{background:var(--acc)!important;color:#111!important;border-color:#111!important;outline:3px solid #111;outline-offset:-3px;position:relative}
 #v-admin button.sel::after{content:'';position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#ff2a2a;box-shadow:0 0 0 3px rgba(255,42,42,.3);animation:monp 1.6s infinite}
 #mon{position:fixed;right:16px;bottom:16px;z-index:60;width:min(320px,calc(100vw - 32px));background:#111;border:3px solid #111;border-radius:8px;box-shadow:5px 5px 0 var(--acc);overflow:hidden}
