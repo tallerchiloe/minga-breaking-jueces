@@ -187,7 +187,7 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 .cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.cols input[type=color]{padding:2px;height:44px;cursor:pointer}input[type=range]{padding:0;min-height:32px;accent-color:var(--ink)}
 @media(max-width:600px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tabs{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap;border-bottom:2px solid var(--line);padding-bottom:8px}.tabs button{background:transparent;border-radius:999px}.tabs button.on{background:var(--ink);color:var(--bg)}
-#v-admin section{display:none}#v-admin[data-tab=control] section[data-t=control],#v-admin[data-tab=llaves] section[data-t=llaves],#v-admin[data-tab=ajustes] section[data-t=ajustes],#v-admin[data-tab=media] section[data-t=media]{display:block}
+#v-admin section{display:none}#v-admin[data-tab=control] section[data-t=control],#v-admin[data-tab=llaves] section[data-t=llaves],#v-admin[data-tab=ajustes] section[data-t=ajustes],#v-admin[data-tab=media] section[data-t=media],#v-admin[data-tab=jpres] section[data-t=jpres]{display:block}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chip{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 4px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:600}.chip .ci{width:36px;height:36px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:rgba(0,0,0,.15);font-family:Anton,sans-serif;flex:none}.chip small{font-weight:400;opacity:.75}.chip.out{opacity:.5}.chip.out span{text-decoration:line-through}
 .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .go{background:var(--ink);color:var(--bg)}.rv{background:var(--red);color:#fff}
@@ -302,6 +302,27 @@ input,select,textarea{border:2.5px solid var(--hard);border-radius:6px}
 .mmb{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.mmb button{min-height:36px;padding:4px 10px;font-size:12px}
 .mmnow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
 .szc{display:none}
+.jpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px;margin-top:18px}
+.jpi{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:start}
+.jpu{width:110px;height:140px;padding:0;border:3px solid #111;border-radius:8px;overflow:hidden;background:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;line-height:1.2}
+.jpu img{width:100%;height:100%;object-fit:cover;object-position:center 25%;display:block}
+.jpf{display:grid;gap:8px}
+.jcard{display:grid;grid-template-rows:minmax(0,1fr) auto;background:#fff;border:3px solid #111;border-radius:8px;box-shadow:.6vh .6vh 0 #111;overflow:hidden;height:100%;min-height:0}
+.jc-p{min-height:0;background:linear-gradient(160deg,var(--red),var(--blue));display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.jc-p img{width:100%;height:100%;object-fit:cover;object-position:center 25%;display:block}
+.jc-p .jc-s{height:88%;aspect-ratio:1;color:rgba(255,255,255,.95)}
+.jc-b{padding:.3em .4em .35em;text-align:center}
+.jc-nm{font-family:Anton,sans-serif;text-transform:uppercase;color:#111;line-height:1.05;font-size:calc(min(8vh / var(--r,1), 9.5vw / var(--c,1)) + 8px);overflow-wrap:break-word}
+.jc-d{font:700 calc(min(3vh / var(--r,1), 3.6vw / var(--c,1)) + 7px)/1.2 'DM Sans',sans-serif;color:#333;text-transform:uppercase;letter-spacing:.05em;margin-top:.15em}
+.jall .ros-g>.jcard{width:calc((100% - (var(--c) - 1) * 1.2vw) / var(--c));height:calc((100% - (var(--r) - 1) * 1.6vh) / var(--r))}
+.jall .jcard:nth-child(odd){transform:rotate(-1deg)}.jall .jcard:nth-child(even){transform:rotate(1deg)}
+.jpres{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5vh;padding:4vh 4vw}
+.jp-tag{display:inline-block;font-family:Anton,sans-serif;text-transform:uppercase;font-size:clamp(26px,6vh,64px);background:var(--acc);color:#111;border:3px solid #111;padding:.02em .5em;transform:rotate(-3deg);box-shadow:.5vh .5vh 0 #111}
+.jp-card{height:72vh;aspect-ratio:4/5;animation:jpin .7s cubic-bezier(.2,.9,.3,1.2) both}
+.jp-card .jcard{transform:rotate(1.5deg);box-shadow:1.2vh 1.2vh 0 #111;border-width:5px}
+.jp-card .jc-nm{font-size:clamp(28px,7.5vh,90px)}
+.jp-card .jc-d{font-size:clamp(13px,2.4vh,28px)}
+@keyframes jpin{0%{transform:translateY(12vh) scale(.85);opacity:0}100%{transform:none;opacity:1}}
 .bm .bi.cut{object-fit:cover;object-position:center 25%;border-radius:6px;background:#fff;box-shadow:0 0 0 2px #111}
 .bm .bi.sil{border-radius:6px}
 #v-screen .bm .bi{width:2.7em;height:2.7em}
@@ -366,12 +387,12 @@ const MINI=new URLSearchParams(location.search).has('mini');if(MINI)document.doc
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let judgeName=store.get('bk-judge')||'';
 
-function normShow(s){if(!s||typeof s!=='object'||!['media','text','black','roster'].includes(s.kind))return null;
-  return {kind:s.kind,id:String(s.id||'').slice(0,160),page:Math.max(1,parseInt(s.page)||1),tok:+s.tok||0,play:s.play!==false,mute:!!s.mute,loop:!!s.loop,text:String(s.text||'').slice(0,400),tsize:[1,2,3].includes(+s.tsize)?+s.tsize:2}}
+function normShow(s){if(!s||typeof s!=='object'||!['media','text','black','roster','judge','judges'].includes(s.kind))return null;
+  return {kind:s.kind,id:String(s.id||'').slice(0,160),page:Math.max(1,parseInt(s.page)||1),tok:+s.tok||0,play:s.play!==false,mute:!!s.mute,loop:!!s.loop,text:String(s.text||'').slice(0,400),tsize:[1,2,3].includes(+s.tsize)?+s.tsize:2,n:Math.min(9,Math.max(1,parseInt(s.n)||1))}}
 function norm(d){
   d=d&&typeof d==='object'?d:{};
   const b=Array.isArray(d.battles)?d.battles.filter(x=>x&&typeof x==='object').map(x=>({id:String(x.id||''),round:String(x.round||''),a:String(x.a||''),b:String(x.b||''),winner:['a','b','t'].includes(x.winner)?x.winner:null,score:String(x.score||''),r:Number.isInteger(x.r)?x.r:null,m:Number.isInteger(x.m)?x.m:null,g:String(x.g||'')})):[];
-  return {title:String(d.title||DEF.title),judges:Math.min(9,Math.max(1,+d.judges||3)),allowTie:!!d.allowTie,battles:b,current:d.current?String(d.current):null,phase:['wait','vote','reveal'].includes(d.phase)?d.phase:'wait',key:String(d.key||''),bk:!!d.bk,qr:!!d.qr,show:normShow(d.show),wt:+d.wt||0,jn:Array.isArray(d.jn)?d.jn.slice(0,9).map(s=>String(s||'').trim().slice(0,30)):[],roster:Array.isArray(d.roster)?[...new Set(d.roster.map(s=>String(s).trim().slice(0,40)).filter(Boolean))].slice(0,128):[],adv:d.adv&&typeof d.adv==='object'?{id:String(d.adv.id||''),s:d.adv.s==='b'?'b':'a',name:String(d.adv.name||''),round:String(d.adv.round||'')}:null};
+  return {title:String(d.title||DEF.title),judges:Math.min(9,Math.max(1,+d.judges||3)),allowTie:!!d.allowTie,battles:b,current:d.current?String(d.current):null,phase:['wait','vote','reveal'].includes(d.phase)?d.phase:'wait',key:String(d.key||''),bk:!!d.bk,qr:!!d.qr,show:normShow(d.show),wt:+d.wt||0,jd:Array.isArray(d.jd)?d.jd.slice(0,9).map(s=>String(s||'').trim().slice(0,60)):[],jn:Array.isArray(d.jn)?d.jn.slice(0,9).map(s=>String(s||'').trim().slice(0,30)):[],roster:Array.isArray(d.roster)?[...new Set(d.roster.map(s=>String(s).trim().slice(0,40)).filter(Boolean))].slice(0,128):[],adv:d.adv&&typeof d.adv==='object'?{id:String(d.adv.id||''),s:d.adv.s==='b'?'b':'a',name:String(d.adv.name||''),round:String(d.adv.round||'')}:null};
 }
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
 const okImg=v=>typeof v==='string'&&v.startsWith('data:image/');
@@ -487,7 +508,7 @@ function applyPos(){const sc=$('#v-screen');if(!sc)return;sc.classList.toggle('e
   sc.querySelectorAll('[data-blk]').forEach(el=>{const p=BR.pos&&BR.pos[el.dataset.blk],z=BR.sz&&BR.sz[el.dataset.blk];el.style.translate=p?`${p.x}vw ${p.y}vh`:'';el.style.scale=z&&z!==1?String(z):''})}
 let posT=null;function savePosSoon(){clearTimeout(posT);posT=setTimeout(saveBrand,600)}
 let sceneOn=null,wiping=false;
-function sceneKey(){const s=ev.show;if(s)return s.kind==='media'?'m:'+s.id:s.kind==='text'?'t:'+s.text:s.kind;return (ev.qr?'qr':(ev.bk||!curB())?'bk':'b:'+ev.current)}
+function sceneKey(){const s=ev.show;if(s)return s.kind==='media'?'m:'+s.id:s.kind==='text'?'t:'+s.text:s.kind==='judge'?'j:'+s.n:s.kind;return (ev.qr?'qr':(ev.bk||!curB())?'bk':'b:'+ev.current)}
 function sceneKeyT(){return sceneKey()+'|'+ev.wt}
 function renderScreen(){
   if(location.hash!=='#pantalla'){sceneOn=null}
@@ -641,7 +662,7 @@ const mThumb=m=>m.kind==='image'?`<img src="${mURL(m.id)}" alt="">`:m.kind==='vi
 function showMedia(id){const m=media.find(x=>x.id===id);if(!m)return;if(ev.show&&ev.show.kind==='media'&&ev.show.id===id)return;saveEv({show:{kind:'media',id,page:1,tok:Date.now(),play:true,mute:false,loop:m.kind==='audio'},bk:false,qr:false})}
 function setShow(p){if(!ev.show)return;saveEv({show:{...ev.show,...p}})}
 function curSrc(){const s=ev.show;if(s)return s.kind==='media'?'media':s.kind;if(ev.qr)return 'qr';if(ev.bk||!curB())return 'bk';return 'battle'}
-const SRC_TXT={battle:'la batalla',bk:'las llaves',roster:'la lista de competidores',qr:'los QR para conectar jueces',black:'pantalla en negro',text:'el mensaje del animador',media:'un archivo'};
+const SRC_TXT={judge:'la presentación de un juez',judges:'todos los jueces',battle:'la batalla',bk:'las llaves',roster:'la lista de competidores',qr:'los QR para conectar jueces',black:'pantalla en negro',text:'el mensaje del animador',media:'un archivo'};
 function setSrc(k){if(k===curSrc())return;
   if(k==='battle'){if(!curB()){toast('Primero elige una batalla en “Próximas batallas”');return}saveEv({show:null,bk:false,qr:false})}
   if(k==='bk')saveEv({show:null,bk:true,qr:false});
@@ -650,6 +671,8 @@ function setSrc(k){if(k===curSrc())return;
   if(k==='black')saveEv({show:{kind:'black'},bk:false,qr:false})}
 function updSrc(){const c=curSrc();document.querySelectorAll('[data-src]').forEach(x=>x.classList.toggle('sel',x.dataset.src===c));
   const mg=$('#mm-go');if(mg)mg.classList.toggle('sel',c==='text');
+  document.querySelectorAll('[data-jshow]').forEach(x=>x.classList.toggle('sel',c==='judge'&&ev.show.n===+x.dataset.jshow));
+  document.querySelectorAll('[data-jall]').forEach(x=>x.classList.toggle('sel',c==='judges'));
   const n=$('#src-note');if(n)n.innerHTML='Ahora en pantalla: <b>'+SRC_TXT[c]+'</b>. Toca otra opción y cambia al instante.';
   const q=$('#cx-scr');if(q){q.textContent='Mostrar los QR en la pantalla';q.classList.toggle('sel',c==='qr')}}
 function renderMedia(){const now=$('#mm-now');if(!now)return;
@@ -678,16 +701,33 @@ function rosterHTML(){const st=standing(),ns=rosterNames(),n=ns.length;
   const cols=n<=4?Math.max(n,1):n<=8?4:n<=12?6:n<=18?6:n<=24?8:n<=40?10:12,rows=Math.max(1,Math.ceil(n/cols));
   return `<div class="ros" style="--c:${cols};--r:${rows}"><div class="ros-h" data-blk="rhead">${G('rhead')}<img class="lg" src="logo.png" alt=""><span class="ros-t">${esc(BR.tx&&BR.tx.roster?BR.tx.roster:'Competidores')}</span><span class="ros-n">${n}</span></div>
   <div class="ros-g" data-blk="rgrid">${G('rgrid')}${ns.map(x=>{const s=st[x]||{w:0,l:0},u=cpic(x);return `<div class="ros-i${s.l?' out':''}"><div class="ros-p">${u?`<img class="cut" src="${esc(u)}" alt="">`:silH('ros-s')}</div><div class="ros-nm">${esc(x)}</div>${s.l?'<span class="ros-tag">Eliminado</span>':''}</div>`}).join('')||'<p class="ros-e">Todavía no hay competidores</p>'}</div></div>`}
+const jpic=n=>{const p=photos['j-'+n];return p&&okImg(p.a)?p.a:''};
+const jdesc=n=>(ev.jd&&ev.jd[n-1])||'';
+function jCard(n,big){const u=jpic(n);return `<div class="jcard${big?' big':''}"><div class="jc-p">${u?`<img src="${esc(u)}" alt="">`:silH('jc-s')}</div><div class="jc-b"><div class="jc-nm">${esc(slotName(n))}</div>${jdesc(n)?`<div class="jc-d">${esc(jdesc(n))}</div>`:''}</div></div>`}
+function judgeHTML(n){return `<div class="jpres"><div class="jp-top" data-blk="jtag">${G('jtag')}<span class="jp-tag">${esc(BR.tx&&BR.tx.jtag?BR.tx.jtag:'Juez')} ${n}</span></div><div class="jp-card" data-blk="jcard">${G('jcard')}${jCard(n,true)}</div></div>`}
+function judgesHTML(){const k=ev.judges,cols=k<=3?k:k<=4?4:k<=6?3:k<=8?4:5,rows=Math.ceil(k/cols);
+  return `<div class="ros jall" style="--c:${cols};--r:${rows}"><div class="ros-h" data-blk="jhead">${G('jhead')}<img class="lg" src="logo.png" alt=""><span class="ros-t">${esc(BR.tx&&BR.tx.jueces?BR.tx.jueces:'Jueces')}</span></div><div class="ros-g" data-blk="jgrid">${G('jgrid')}${Array.from({length:k},(_,i)=>jCard(i+1,false)).join('')}</div></div>`}
+function renderJP(){const box=$('#jp-list');if(!box)return;
+  const sig=JSON.stringify([ev.judges,photoV]);
+  if(box.dataset.sig===sig){box.querySelectorAll('input[data-jn],input[data-jd]').forEach(x=>{if(x===document.activeElement)return;const v=x.dataset.jn?((ev.jn&&ev.jn[x.dataset.jn-1])||''):jdesc(+x.dataset.jd);if(x.value!==v)x.value=v})}
+  else{box.dataset.sig=sig;
+    box.innerHTML=Array.from({length:ev.judges},(_,i)=>{const n=i+1,u=jpic(n);return `<div class="card jpi"><button type="button" class="jpu" data-jup="${n}" title="Subir foto">${u?`<img src="${esc(u)}" alt="">`:`<span>Subir<br>foto</span>`}</button>
+      <div class="jpf"><label>Juez ${n} · nombre<input data-jn="${n}" maxlength="30" value="${esc((ev.jn&&ev.jn[i])||'')}" placeholder="Juez ${n}"></label>
+      <label>De dónde viene (crew, ciudad, país)<input data-jd="${n}" maxlength="60" value="${esc(jdesc(n))}" placeholder="Crew · Ciudad"></label>
+      <button type="button" class="go" data-jshow="${n}">Presentar en pantalla</button></div></div>`}).join('');}
+  updSrc()}
 function toggleRoster(){saveEv(ev.show&&ev.show.kind==='roster'?{show:null}:{show:{kind:'roster'},bk:false,qr:false})}
 function renderShow(){const sc=$('#v-screen'),s=ev.show,m=s.kind==='media'?media.find(x=>x.id===s.id):null;
-  const key=JSON.stringify([s.kind,s.id,s.page,s.text,s.tsize,s.tok,m&&m.kind,scrEdit,!!adminPin,s.kind==='roster'?[rosterNames(),photoV,ev.battles.map(x=>x.winner),BR.tx&&BR.tx.roster]:0]);
-  const canEd=s.kind==='text'||s.kind==='roster'||(m&&m.kind==='audio');
+  const key=JSON.stringify([s.kind,s.id,s.page,s.text,s.tsize,s.tok,m&&m.kind,scrEdit,!!adminPin,s.kind==='roster'?[rosterNames(),photoV,ev.battles.map(x=>x.winner),BR.tx&&BR.tx.roster]:s.kind==='judge'||s.kind==='judges'?[s.n,ev.judges,ev.jn,ev.jd,photoV]:0]);
+  const canEd=s.kind==='text'||s.kind==='roster'||s.kind==='judge'||s.kind==='judges'||(m&&m.kind==='audio');
   const ctl=`<button class="fs" id="fsb">Pantalla completa</button><a class="back" href="#">Menú</a>${adminPin&&canEd&&!MINI?`<button class="fs ed" id="scedit">${scrEdit?'Terminar edición':'Editar pantalla'}</button>`:''}`
     +(scrEdit&&canEd?`<div class="edbar"><b>Modo edición</b><span>✥ mover · A− A+ tamaño</span><button id="screset">Restablecer todo</button><button id="scdone">Listo</button></div>`:'');
   if(sc.dataset.showKey!==key){sc.dataset.showKey=key;lastScreenSig='';
     let inner='';
     if(s.kind==='black')inner='';
     else if(s.kind==='roster')inner=rosterHTML();
+    else if(s.kind==='judge')inner=judgeHTML(s.n);
+    else if(s.kind==='judges')inner=judgesHTML();
     else if(s.kind==='text')inner=`<div class="mtext s${s.tsize}"><span class="mlg" data-blk="mlogo">${G('mlogo')}<img class="lg" src="logo.png" alt=""></span><div class="mtx" data-blk="mtext">${G('mtext')}<span>${esc(s.text)}</span></div></div>`;
     else if(!m)inner='';
     else if(m.kind==='image')inner=`<img class="mfull" src="${mURL(m.id)}" alt="">`;
@@ -695,7 +735,7 @@ function renderShow(){const sc=$('#v-screen'),s=ev.show,m=s.kind==='media'?media
     else if(m.kind==='audio')inner=`<div class="mtext s2"><span class="mlg" data-blk="mlogo">${G('mlogo')}<img class="lg" src="logo.png" alt=""></span><div class="mtx" data-blk="mtext">${G('mtext')}<span>♪ ${esc(m.name.replace(/\.[^.]+$/,''))}</span></div></div><audio id="mvid" src="${mURL(m.id)}"></audio>`;
     else if(m.kind==='pdf')inner=`<iframe class="mfull" src="${mURL(m.id)}#page=${s.page}&toolbar=0&navpanes=0&scrollbar=0&view=Fit" title="Diapositivas"></iframe>`;
     if(!canEd&&scrEdit)scrEdit=false;
-    sc.innerHTML=`<div class="mshow${s.kind==='roster'?' clear':s.kind==='text'||(m&&m.kind==='audio')?' soft':''}">${inner}</div>${ctl}`;
+    sc.innerHTML=`<div class="mshow${s.kind==='roster'||s.kind==='judge'||s.kind==='judges'?' clear':s.kind==='text'||(m&&m.kind==='audio')?' soft':''}">${inner}</div>${ctl}`;
     applyPos();
   }
   const v=$('#mvid');if(v){v.muted=s.mute||MINI;v.loop=s.loop;
@@ -712,7 +752,7 @@ function renderAdmin(){
   if(!el.querySelector('#a-dyn')){
     el.innerHTML=`<img class="jlogo" src="logo.png" alt="La Minga Breaking"><div class="bar" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><h1>Mesa de control</h1><div class="links"><a href="#pantalla" id="opscr">Abrir pantalla</a><a href="#juez">Vista juez</a><a href="#">Menú</a></div></div>
     <div id="a-note"></div>
-    <nav class="tabs" role="tablist"><button type="button" data-tab="control">Transmisión</button><button type="button" data-tab="llaves">Inscripción y llaves</button><button type="button" data-tab="ajustes">Jueces y ajustes</button></nav>
+    <nav class="tabs" role="tablist"><button type="button" data-tab="control">Transmisión</button><button type="button" data-tab="llaves">Inscripción y llaves</button><button type="button" data-tab="jpres">Presentar jueces</button><button type="button" data-tab="ajustes">Jueces y ajustes</button></nav>
     <section data-t="control">
     <div class="card srcc" style="margin-top:14px"><h2>¿Qué se ve en la pantalla?</h2>
       <div class="srcs"><button type="button" data-src="battle">Batalla</button><button type="button" data-src="bk">Llaves</button><button type="button" data-src="roster">Competidores</button><button type="button" data-src="qr">QR jueces</button><button type="button" data-src="black">Negro</button></div>
@@ -768,6 +808,12 @@ function renderAdmin(){
       <div class="card" id="a-blist"></div>
     </div></div>
     </section>
+    <section data-t="jpres">
+    <div class="card" style="margin-top:14px"><h2>Presentar jueces</h2>
+      <p class="small" style="margin:0 0 10px">Sube la foto de cada juez, escribe su nombre y de dónde viene. Al presentarlo, toca <b>Presentar</b> y sale en grande en la pantalla. La opción que está en pantalla se marca en amarillo.</p>
+      <div class="acts"><button type="button" data-jall style="grid-column:1/-1">Todos los jueces en pantalla</button></div></div>
+    <div id="jp-list" class="jpl"></div>
+    </section>
     <section data-t="ajustes">
     <div class="card" id="a-conn" style="margin-top:14px"></div>
     <div class="grid2">
@@ -805,9 +851,9 @@ function renderAdmin(){
   if(document.activeElement?.closest?.('#sf')==null){$('#st').value=ev.title;$('#sj').value=String(ev.judges);$('#sx').checked=ev.allowTie}
   $('#a-note').innerHTML=!ready?'<div class="note">Conectando…</div>':!online?'<div class="note">Sin conexión con el servidor. Revisa que el programa siga abierto en el computador servidor.</div>':'';
   renderConn();
-  if(!aTab)aTab=store.get('bk-tab')||'control';if(!['control','llaves','ajustes'].includes(aTab))aTab='control';
+  if(!aTab)aTab=store.get('bk-tab')||'control';if(!['control','llaves','jpres','ajustes'].includes(aTab))aTab='control';
   el.dataset.tab=aTab;el.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===aTab));
-  renderManual();renderMedia();
+  renderManual();renderMedia();renderJP();
   const b=curB(),vs=curVotes(),t=tally(vs);
   const ph=[['wait','Preparando'],['vote','Votando'],['reveal','Revelado']].map(([k,l])=>`<span class="${ev.phase===k?'on':''}">${l}</span>`).join('');
   const now=b?`<div class="card now"><p class="muted small" style="margin:0">Batalla actual · ${esc(b.round)}</p>
@@ -935,7 +981,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(mm==='pgp')setShow({page:Math.max(1,ev.show.page-1)});
   if(mm==='next'||mm==='prev'){const i=media.findIndex(x=>x.id===ev.show.id);if(i<0||!media.length)return;const n=media[(i+(mm==='next'?1:-1)+media.length)%media.length];showMedia(n.id)}
 });
-document.addEventListener('click',e=>{const r=e.target.closest('[data-src]');if(r){setSrc(r.dataset.src);return}});
+document.addEventListener('click',e=>{const r=e.target.closest('[data-src]');if(r){setSrc(r.dataset.src);return}
+  const js=e.target.closest('[data-jshow]');if(js){const n=+js.dataset.jshow;if(!(ev.show&&ev.show.kind==='judge'&&ev.show.n===n))saveEv({show:{kind:'judge',n},bk:false,qr:false});return}
+  const ja=e.target.closest('[data-jall]');if(ja){if(!(ev.show&&ev.show.kind==='judges'))saveEv({show:{kind:'judges'},bk:false,qr:false});return}
+  const ju=e.target.closest('[data-jup]');if(ju){upT=['j-'+ju.dataset.jup,'a'];const f=$('#upf');f.value='';f.click();return}});
 document.addEventListener('click',e=>{const t=e.target.closest('#mon-sz,#mon-min,#mon-open');if(!t)return;
   if(t.id==='mon-sz')store.set('bk-mon-big',store.get('bk-mon-big')==='1'?'0':'1');
   if(t.id==='mon-min')store.set('bk-mon-min','1');
@@ -950,13 +999,14 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(t.id==='mkreset'){
     if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='¿Seguro? Se borran todas las batallas. Toca otra vez';setTimeout(()=>{if(t.isConnected){t.dataset.arm='';t.textContent='Dejar llaves en cero'}},4000);return}
     t.dataset.arm='';t.textContent='Dejar llaves en cero';
-    for(const id of Object.keys(photos))if(!id.startsWith('p-')){const o={...photos};delete o[id];photos=o;putPhoto(id,null)}
+    for(const id of Object.keys(photos))if(!id.startsWith('p-')&&!id.startsWith('j-')){const o={...photos};delete o[id];photos=o;putPhoto(id,null)}
     votes={};api('/api/clear-votes',{pin:adminPin}).catch(()=>{});
     saveEv({battles:[],current:null,phase:'wait',key:'',bk:false,adv:null,qr:false});lastScreenSig='';toast('Llaves en cero. Los competidores se mantienen')}
 });
 document.addEventListener('input',e=>{if(e.target.id==='cx-ssid'||e.target.id==='cx-pass')$('#a-conn').dataset.netDirty='1'});
 document.addEventListener('change',e=>{
   if(e.target.id==='cx-n'){saveEv({judges:+e.target.value})}
+  const jd=e.target.dataset&&e.target.dataset.jd;if(jd){const a=Array.from({length:9},(_,i)=>(ev.jd&&ev.jd[i])||'');a[+jd-1]=e.target.value.trim().slice(0,60);saveEv({jd:a})}
   const jn=e.target.dataset&&e.target.dataset.jn;if(jn){const a=Array.from({length:9},(_,i)=>(ev.jn&&ev.jn[i])||'');a[+jn-1]=e.target.value.trim().slice(0,30);saveEv({jn:a});connSig=''}
 });
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;

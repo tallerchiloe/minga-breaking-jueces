@@ -70,6 +70,7 @@ En **Ajustes → Personalización → Estilo de fondo de la pantalla**: color li
 ## Pestañas de la Mesa de control
 - **Transmisión**: todo lo que se ve en vivo. Arriba, “¿Qué se ve en la pantalla?” (Batalla, Llaves, Competidores, QR jueces, Negro): la opción que está en pantalla se marca en amarillo con un punto rojo. Abajo la batalla actual, las próximas batallas, los archivos y el mensaje del animador.
 - **Inscripción y llaves**: competidores, fotos, generar llaves, face to face, batallas sueltas y lista completa.
+- **Presentar jueces**: foto, nombre y de dónde viene cada juez. **Presentar en pantalla** muestra a uno en grande (recuadro con foto y nombre); **Todos los jueces en pantalla** los muestra juntos. Lo que está en pantalla se marca en amarillo.
 - **Jueces y ajustes**: conectar jueces (QR), evento y personalización.
 
 ## Transición
