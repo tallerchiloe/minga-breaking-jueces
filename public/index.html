@@ -91,7 +91,7 @@ body>section{position:relative;z-index:1}
 @keyframes pin{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
 .jc{width:clamp(64px,min(10vw,16vh),170px);aspect-ratio:3/4;border-radius:14px;border:2px solid var(--line);display:grid;place-items:center;align-content:center;gap:4px;background:rgba(0,0,0,.1);transition:background .3s,border-color .3s,box-shadow .3s}
 .jc .jn{font-size:clamp(11px,1.2vw,20px);color:var(--mute);padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
-.jc .jp{font-family:Anton,sans-serif;font-size:clamp(18px,2.4vw,40px)}
+.jc .jp{font-family:Anton,sans-serif;font-size:clamp(14px,1.7vw,30px);line-height:1.02;text-align:center;text-transform:uppercase;padding:0 6px;max-width:100%;overflow-wrap:normal;word-break:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .jc.in{border-color:#fff;background:#fff;box-shadow:0 0 24px #ffffff88}
 .jc.in .jp{color:#111}
 .jc.pa{background:var(--red);border-color:var(--red)}.jc.pb{background:var(--blue);border-color:var(--blue)}.jc.pt{background:#555;border-color:#333}
@@ -523,19 +523,20 @@ function renderScreen(){
   const cards=Array.from({length:n},(_,i)=>{
     const v=vs[i]&&vs[i][1];
     if(!v)return `<div class="jc" style="--i:${i}"><span class="jp">·</span><span class="jn">${T('judge','Juez')} ${i+1}</span></div>`;
-    const lab=v.pick==='a'?esc(BR.na.toUpperCase()):v.pick==='b'?esc(BR.nb.toUpperCase()):T('tieup','EMPATE'),k=vs[i][0],nw=seenP[k]!==v.pick?' nw':'';
-    return `<div class="jc p${v.pick}${nw}" style="--i:${i}"><span class="jp">${lab}</span><span class="jn">${esc(v.name)}</span></div>`;
+    const lab=v.pick==='a'?esc(b.a):v.pick==='b'?esc(b.b):T('tieup','EMPATE'),k=vs[i][0],nw=seenP[k]!==v.pick?' nw':'';
+    const lw=Math.max(...String(v.pick==='a'?b.a:v.pick==='b'?b.b:'EMPATE').split(/\s+/).map(w=>w.length)),fz=lw<=6?'':lw<=8?'font-size:clamp(12px,1.35vw,24px)':lw<=11?'font-size:clamp(11px,1.05vw,19px)':'font-size:clamp(10px,.85vw,15px)';
+    return `<div class="jc p${v.pick}${nw}" style="--i:${i}"><span class="jp" style="${fz}">${lab}</span><span class="jn">${esc(v.name)}</span></div>`;
   }).join('');
   seenP=Object.fromEntries(vs.map(([k,v])=>[k,v.pick]));
-  const st=ev.phase==='vote'?`<div class="status live" data-blk="status">${G('status')}${X('live','En vivo')} · ${esc(BR.na)} ${t.a} – ${t.b} ${esc(BR.nb)}${t.t?' · '+t.t+' '+T('tie2','empate'):''} · ${vs.length}/${ev.judges} ${X('judges','jueces')}</div>`
+  const st=ev.phase==='vote'?`<div class="status live" data-blk="status">${G('status')}${X('live','En vivo')} · ${t.a} – ${t.b}${t.t?' · '+t.t+' '+T('tie2','empate'):''} · ${vs.length}/${ev.judges} ${X('judges','jueces')}</div>`
     :rev?`<div class="status" data-blk="status">${G('status')}${X('result','Resultado')} · ${t.a} – ${t.b}${t.t?' · '+t.t+' '+T('tie2','empate'):''}</div>`
     :`<div class="status muted" data-blk="status">${G('status')}${X('running','Batalla en curso')}</div>`;
   const wn=t.w==='a'?b.a:t.w==='b'?b.b:'';
   $('#v-screen').innerHTML=top(b.round)+`
   <div class="sc-mid">
-    <div class="side r ${rev&&t.w==='b'?'lose':''}" data-blk="sideA">${G('sideA')}<div>${phH(b.id,'a',b.a,'ph')}<div class="cn">${X('cornerA','Esquina '+BR.na.toLowerCase())}</div><div class="nm">${esc(b.a)}</div></div></div>
+    <div class="side r ${rev&&t.w==='b'?'lose':''}" data-blk="sideA">${G('sideA')}<div>${phH(b.id,'a',b.a,'ph')}<div class="nm">${esc(b.a)}</div></div></div>
     <div class="vsx" data-blk="vs">${G('vs')}${X('vs','VS')}</div>
-    <div class="side b ${rev&&t.w==='a'?'lose':''}" data-blk="sideB">${G('sideB')}<div>${phH(b.id,'b',b.b,'ph')}<div class="cn">${X('cornerB','Esquina '+BR.nb.toLowerCase())}</div><div class="nm">${esc(b.b)}</div></div></div>
+    <div class="side b ${rev&&t.w==='a'?'lose':''}" data-blk="sideB">${G('sideB')}<div>${phH(b.id,'b',b.b,'ph')}<div class="nm">${esc(b.b)}</div></div></div>
     ${rev?`<div class="win" data-blk="win">${G('win')}<div style="--d:.15s">${wn?X('wins','Gana')+' '+esc(wn):X('tie','Empate · Extensión')}</div></div>`:''}
   </div>
   <div class="sc-bot">${st}<div class="lights" data-blk="lights">${G('lights')}${cards}</div></div>${ctl}`;
