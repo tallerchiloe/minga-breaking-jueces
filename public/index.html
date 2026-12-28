@@ -302,11 +302,21 @@ input,select,textarea{border:2.5px solid var(--hard);border-radius:6px}
 .mmb{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.mmb button{min-height:36px;padding:4px 10px;font-size:12px}
 .mmnow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
 .szc{display:none}
+/* fotos cuadradas (1:1) en lista de competidores y jueces */
+.ros-g{align-content:center;align-items:flex-start}
+.ros-p img,.jc-p img{object-fit:cover}
+.ros-g>.ros-i,.jall .ros-g>.jcard{--cw:min(calc((100% - (var(--c) - 1) * 1.2vw) / var(--c)),calc((70vh - (var(--r) - 1) * 1.6vh) / var(--r) - 8vh));width:var(--cw)!important;height:auto!important;display:flex;flex-direction:column}
+.ros-p,.jc-p{aspect-ratio:1/1;width:100%;height:auto!important;flex:none}
+.jp-card{height:auto;aspect-ratio:auto;width:min(62vh,50vw)}
+.jp-card .jcard{display:flex;flex-direction:column;height:auto}
 /* batalla: foto grande que llena la tarjeta + nombre abajo */
 #v-screen .sc-mid{min-height:0;padding:.5vh 0 1vh}
 #v-screen .side{display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:stretch;padding:0;min-height:0;overflow:hidden;border:clamp(4px,.8vh,9px) solid var(--red);border-radius:10px;box-shadow:.7vh .7vh 0 #111;background:#fff}
 #v-screen .side.b{border-color:var(--blue)}
-#v-screen .sc-mid .side{height:100%;aspect-ratio:3/4;width:auto;max-width:100%;justify-self:center;margin:0 1vw}
+#v-screen .sc-mid{--ps:min(45vh,36vw)}
+#v-screen .sc-mid .side{display:flex;flex-direction:column;height:auto;width:auto;align-self:center;margin:0 1.2vw}
+#v-screen .sd-p{flex:none;width:var(--ps);height:var(--ps)}
+#v-screen .side .nm{width:var(--ps);box-sizing:border-box}
 #v-screen .side.r{justify-self:end}#v-screen .side.b{justify-self:start}
 #v-screen .side .nm{font-size:clamp(22px,6.5vh,80px)}
 #v-screen .sd-p{min-height:0;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(170deg,color-mix(in srgb,var(--red),#fff 15%),var(--red))}
@@ -1044,7 +1054,7 @@ $('#upf').addEventListener('change',e=>{const f=e.target.files[0];if(f&&upT)save
 async function shrink(file){
   const url=URL.createObjectURL(file);
   try{const img=new Image();await new Promise((r,j)=>{img.onload=r;img.onerror=j;img.src=url});
-    const M=520,k=Math.min(1,M/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+    const M=800,k=Math.min(1,M/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
     c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
     const alpha=/png|webp|gif|avif/i.test(file.type);return alpha?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.85)}
   finally{URL.revokeObjectURL(url)}

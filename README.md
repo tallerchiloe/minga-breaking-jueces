@@ -67,6 +67,9 @@ Las batallas se juegan igual que siempre desde la pestaña **Batalla en vivo**.
 ## Estilo de fondo
 En **Ajustes → Personalización → Estilo de fondo de la pantalla**: color liso, mitad y mitad con los colores de las esquinas, mitad y mitad en diagonal, o degradado suave. Toca **Guardar personalización**.
 
+## Fotos
+Usa fotos **cuadradas de 800 × 800 px**. Se muestran completas, sin deformar, en la batalla, la lista de competidores, las llaves y los jueces.
+
 ## Pestañas de la Mesa de control
 - **Transmisión**: todo lo que se ve en vivo. Arriba, “¿Qué se ve en la pantalla?” (Batalla, Llaves, Competidores, QR jueces, Negro): la opción que está en pantalla se marca en amarillo con un punto rojo. Abajo la batalla actual, las próximas batallas, los archivos y el mensaje del animador.
 - **Inscripción y llaves**: competidores, fotos, generar llaves, face to face, batallas sueltas y lista completa.
