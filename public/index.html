@@ -303,6 +303,14 @@ input,select,textarea{border:2.5px solid var(--hard);border-radius:6px}
 .mmb{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.mmb button{min-height:36px;padding:4px 10px;font-size:12px}
 .mmnow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
 .szc{display:none}
+#v-screen .sc-mid.solo{grid-template-columns:1fr;padding-top:5.5vh}
+#v-screen .sc-mid.solo .side{justify-self:center!important;overflow:visible;position:relative}
+#v-screen .sc-mid.solo .side .sd-p{border-radius:5px 5px 0 0}
+#v-screen .sc-mid.solo .side.r{animation:solol .8s cubic-bezier(.2,.8,.2,1) both}
+#v-screen .sc-mid.solo .side.b{animation:solor .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes solol{from{transform:translateX(-24vw) rotate(-1deg)}to{transform:rotate(-1deg)}}
+@keyframes solor{from{transform:translateX(24vw) rotate(1deg)}to{transform:rotate(1deg)}}
+#v-screen .wtag{position:absolute;top:-2.2vh;left:50%;translate:-50% 0;rotate:-4deg;font-family:Anton,sans-serif;text-transform:uppercase;font-size:clamp(22px,5.5vh,64px);line-height:1.05;background:var(--acc);color:#111;border:4px solid #111;padding:.02em .5em;box-shadow:.5vh .5vh 0 #111;white-space:nowrap;animation:pop .5s .5s both}
 /* jueces abajo, chicos, solo color */
 #v-screen .sc-top{padding-top:1.4vh;padding-bottom:.6vh}
 #v-screen .sc-top .lg{height:clamp(50px,12vh,130px)}
@@ -575,10 +583,11 @@ function renderScreen(){
   {const sc=$('#v-screen');if(sc.dataset.showKey){delete sc.dataset.showKey;lastScreenSig=''}}
   const b=curB(),vs=curVotes();
   const sig=JSON.stringify([ready,ev.title,b,ev.phase,ev.key,ev.judges,vs.map(([k,v])=>[k,v.name,v.pick]),ev.battles.map(x=>x.winner),photoV,BR.na,BR.nb,BR.tx,scrEdit,!!adminPin,ev.qr,ev.jn,BR.net,info&&info.ips]);
-  if(ev.phase==='reveal'){if(revKey!==ev.key){revKey=ev.key;revDone=false;clearTimeout(revTimer);revTimer=setTimeout(()=>{revDone=true;renderScreen()},6000)}}else{revKey='';revDone=false;clearTimeout(revTimer)}
-  const showBk=ev.battles.length>0&&(ev.bk||(ev.phase==='reveal'&&revDone)||!b);
+  if(ev.phase==='reveal'){if(revKey!==ev.key){revKey=ev.key;revDone=false;clearTimeout(revTimer);revTimer=setTimeout(()=>{revDone=true;renderScreen()},3800)}}else{revKey='';revDone=false;clearTimeout(revTimer)}
+  const showBk=ev.battles.length>0&&(ev.bk||!b);
+  const solo=!!(b&&ev.phase==='reveal'&&revDone&&(tally(vs).w==='a'||tally(vs).w==='b'));
   const ae=document.activeElement;if(scrEdit&&ae&&ae.closest&&ae.closest('#v-screen [data-tx]'))return;
-  if(JSON.stringify([sig,showBk])===lastScreenSig){applyPos();return}lastScreenSig=JSON.stringify([sig,showBk]);
+  if(JSON.stringify([sig,showBk,solo])===lastScreenSig){applyPos();return}lastScreenSig=JSON.stringify([sig,showBk,solo]);
   const ctl=`<button class="fs" id="fsb">Pantalla completa</button><a class="back" href="#">Menú</a>${adminPin?`<button class="fs ed" id="scedit">${scrEdit?'Terminar edición':'Editar pantalla'}</button>`:''}`
     +(scrEdit?`<div class="edbar"><b>Modo edición</b><span>✥ mover · A− A+ tamaño · toca un texto para cambiarlo</span><button id="screset">Restablecer todo</button><button id="scdone">Listo</button></div>`:'');
   const top=(right,rk,rdef)=>`<div class="sc-top"><span class="ev" data-blk="title">${G('title')}${X('@title',ev.title)}</span><span class="lgw" data-blk="logo">${G('logo')}<img class="lg" src="logo.png" alt="Logo del evento"></span><span class="rd" data-blk="round">${G('round')}${right!=null?esc(right):X(rk,rdef)}</span></div>`;
@@ -606,6 +615,13 @@ function renderScreen(){
     :rev?`<div class="status" data-blk="status">${G('status')}${X('result','Resultado')} · ${t.a} – ${t.b}${t.t?' · '+t.t+' '+T('tie2','empate'):''}</div>`
     :`<div class="status muted" data-blk="status">${G('status')}${X('running','Batalla en curso')}</div>`;
   const wn=t.w==='a'?b.a:t.w==='b'?b.b:'';
+  if(solo){const s=t.w,cls=s==='a'?'r':'b';
+    $('#v-screen').innerHTML=top(b.round)+`
+  <div class="sc-mid solo">
+    <div class="side ${cls} wsolo" data-blk="sideW">${G('sideW')}<div class="sd-p">${pic(b.id,s)?`<img src="${esc(pic(b.id,s))}" alt="">`:silH('sd-s')}</div><div class="nm">${esc(wn)}</div><span class="wtag">${X('winner','Ganador')}</span></div>
+  </div>
+  <div class="sc-bot">${st}<div class="lights" data-blk="lights">${G('lights')}${cards}</div></div>${ctl}`;
+    applyPos();return}
   $('#v-screen').innerHTML=top(b.round)+`
   <div class="sc-mid">
     <div class="side r ${rev&&t.w==='b'?'lose':''}" data-blk="sideA">${G('sideA')}<div class="sd-p">${pic(b.id,'a')?`<img src="${esc(pic(b.id,'a'))}" alt="">`:silH('sd-s')}</div><div class="nm">${esc(b.a)}</div></div>
