@@ -304,25 +304,9 @@ input,select,textarea{border:2.5px solid var(--hard);border-radius:6px}
 .szc{display:none}
 .bm .bi.cut{object-fit:cover;object-position:center 25%;border-radius:6px;background:#fff;box-shadow:0 0 0 2px #111}
 .bm .bi.sil{border-radius:6px}
-/* llaves con círculos */
-.bcol{--cd:clamp(32px,calc(54vh / var(--rows,1) - 3vh),15vh)}
-.bkj .bcol{--cd:clamp(34px,calc(300px / var(--rows,1)),70px)}
-.bm,.bm.cur{display:flex;align-items:flex-start;justify-content:center;gap:clamp(4px,.6vw,12px);background:none!important;border:0!important;box-shadow:none!important;outline:0!important;overflow:visible;color:var(--ink)}
-.bm .s,.bm .s.b,.bm .s.w{display:flex;flex-direction:column;align-items:center;gap:calc(var(--cd) * .1);padding:0!important;border:0!important;background:none!important;width:calc(var(--cd) * 1.9);max-width:46%;white-space:normal;overflow:visible;font-size:inherit;transition:opacity .4s,filter .4s}
-.bm .bi,.bm .bi.cut,.bm .bi.sil{width:var(--cd)!important;height:var(--cd)!important;border-radius:50%!important;object-fit:cover;object-position:center 22%;background:#fff;box-shadow:0 0 0 calc(var(--cd) * .07) var(--red),0 0 0 calc(var(--cd) * .12) #111,calc(var(--cd) * .05) calc(var(--cd) * .07) 0 calc(var(--cd) * .12) #111;font-size:calc(var(--cd) * .5);overflow:hidden;color:#b9b9b9;--qc:#fff}
-.bm .s.b .bi{box-shadow:0 0 0 calc(var(--cd) * .07) var(--blue),0 0 0 calc(var(--cd) * .12) #111,calc(var(--cd) * .05) calc(var(--cd) * .07) 0 calc(var(--cd) * .12) #111}
-.bm .bi.sil{padding:calc(var(--cd) * .1) calc(var(--cd) * .1) 0;box-sizing:border-box;color:#c8c8c8}
-.bm .bi.tbdq{display:grid;place-items:center;font-family:Anton,sans-serif;color:#9a9a9a;background:#f3f3f3}
-.bm .bn{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;text-align:center;line-height:1.05;font-size:clamp(10px,calc(var(--cd) * .27),26px);background:#111;color:#fff;padding:.12em .4em;max-width:100%;overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.bm .s.tbd .bn{background:rgba(0,0,0,.55);font-family:'DM Sans',sans-serif;font-style:italic;text-transform:none;font-size:clamp(9px,calc(var(--cd) * .22),18px)}
-.bm .s.w .bi{box-shadow:0 0 0 calc(var(--cd) * .09) var(--acc),0 0 0 calc(var(--cd) * .15) #111,calc(var(--cd) * .05) calc(var(--cd) * .07) 0 calc(var(--cd) * .15) #111}
-.bm .s.w .bn{background:var(--acc);color:#111}
-.bm .s.l{opacity:.42;filter:grayscale(1);text-decoration:none}
-.bm .bvs{align-self:flex-start;margin-top:calc(var(--cd) * .5 - .7em);font-family:Anton,sans-serif;font-size:clamp(10px,calc(var(--cd) * .3),24px);background:#111;color:#fff;padding:.1em .35em;transform:rotate(-6deg);line-height:1.2}
-.bm.cur .bvs{background:var(--acc);color:#111;box-shadow:0 0 0 2px #111}
-.s.fresh .bi{animation:freshc 1.1s 4}
-@keyframes freshc{50%{transform:scale(1.15)}}
-.s.fresh{animation:none}
+#v-screen .bm .bi{width:2.7em;height:2.7em}
+#v-screen .bm .s{padding-top:clamp(3px,.5vh,6px);padding-bottom:clamp(3px,.5vh,6px);gap:10px}
+.bkj .bm .bi{width:2.2em;height:2.2em}
 #v-screen .status:empty{display:none}
 #v-screen img.lg,#wipe .wl{aspect-ratio:1/1;width:auto;object-fit:contain;background:#fff;border-radius:50%;padding:.9vh;box-sizing:border-box;box-shadow:0 0 0 3px #111,.5vh .6vh 0 3px #111}
 #wipe{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
@@ -871,9 +855,8 @@ function bracketHTML(){
   const cols=[];const key=x=>x.r!=null?'r'+x.g+'-'+x.r:'n'+x.round;
   ev.battles.forEach(x=>{let c=cols.find(c=>c.k===key(x));if(!c){c={k:key(x),t:x.round||'Batalla',ms:[]};cols.push(c)}c.ms.push(x)});
   const slot=(x,s)=>{const nm=x[s],w=x.winner,cls=(w===s?' w':w&&w!=='t'?' l':'')+(ev.adv&&ev.adv.id===x.id&&ev.adv.s===s?' fresh':'');
-    return `<div class="s ${s}${cls}${nm?'':' tbd'}">${nm?phH(x.id,s,nm,'bi'):'<span class="bi tbdq">?</span>'}<span class="bn">${nm?esc(nm):x.score==='Pase directo'?'Pase directo':'Por definir'}</span></div>`};
-  const rows=Math.max(1,...cols.map(c=>c.ms.length));
-  let html=cols.map(c=>`<div class="bcol" style="--rows:${Math.max(c.ms.length,rows*.75)}"><h3>${esc(c.t)}</h3><div class="bms">${c.ms.map(x=>`<div class="bm${x.id===ev.current?' cur':''}">${slot(x,'a')}<span class="bvs">vs</span>${slot(x,'b')}</div>`).join('')}</div></div>`).join('');
+    return `<div class="s ${s}${cls}">${nm?phH(x.id,s,nm,'bi'):'<span class="bi"></span>'}<span class="bn">${nm?esc(nm):x.score==='Pase directo'?'<i>Pase directo</i>':'<i>Por definir</i>'}</span></div>`};
+  let html=cols.map(c=>`<div class="bcol"><h3>${esc(c.t)}</h3><div class="bms">${c.ms.map(x=>`<div class="bm${x.id===ev.current?' cur':''}">${slot(x,'a')}${slot(x,'b')}</div>`).join('')}</div></div>`).join('');
   const fin=cols.length&&cols[cols.length-1].ms.length===1?cols[cols.length-1].ms[0]:null;
   if(fin&&fin.r!=null&&fin.winner&&fin.winner!=='t')html+=`<div class="bcol champ"><h3>Campeón</h3><div class="bms"><div class="cw">${phH(fin.id,fin.winner,fin[fin.winner],'ph')}<div class="cn2">${esc(fin[fin.winner])}</div></div></div></div>`;
   return html;
