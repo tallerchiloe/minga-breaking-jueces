@@ -303,12 +303,12 @@ input,select,textarea{border:2.5px solid var(--hard);border-radius:6px}
 .mmnow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
 .szc{display:none}
 /* fotos cuadradas (1:1) en lista de competidores y jueces */
-.ros-g{align-content:center;align-items:flex-start}
-.ros-p img,.jc-p img{object-fit:cover}
-.ros{--cw:min(calc((93vw - (var(--c) - 1) * 1.2vw) / var(--c)),calc((70vh - (var(--r) - 1) * 1.6vh) / var(--r) - 8vh))}
-.ros .ros-g{width:calc(var(--c) * var(--cw) + (var(--c) - 1) * 1.2vw);max-width:100%;margin:0 auto}
-.ros-g>.ros-i,.jall .ros-g>.jcard{width:var(--cw)!important;height:auto!important;display:flex;flex-direction:column}
-.ros-p,.jc-p{aspect-ratio:1/1;width:100%;height:auto!important;flex:none}
+.jall .ros-g{align-content:center;align-items:flex-start}
+.jc-p img{object-fit:cover}
+.jall{--cw:min(calc((93vw - (var(--c) - 1) * 1.2vw) / var(--c)),calc((70vh - (var(--r) - 1) * 1.6vh) / var(--r) - 8vh))}
+.jall .ros-g{width:calc(var(--c) * var(--cw) + (var(--c) - 1) * 1.2vw);max-width:100%;margin:0 auto}
+.jall .ros-g>.jcard{width:var(--cw)!important;height:auto!important;display:flex;flex-direction:column}
+.jc-p{aspect-ratio:1/1;width:100%;height:auto!important;flex:none}
 .jp-card{height:auto!important;aspect-ratio:auto!important;width:min(70vh,50vw)}
 .jp-card .jcard{display:flex;flex-direction:column;height:auto}
 /* batalla: foto grande que llena la tarjeta + nombre abajo */
@@ -729,7 +729,7 @@ function bestGrid(n){n=Math.max(1,n);const iw=innerWidth,ih=innerHeight;let best
 addEventListener('resize',()=>{const sc=$('#v-screen');if(sc&&sc.dataset.showKey){delete sc.dataset.showKey;renderScreen()}});
 function rosterNames(){const out=[...ev.roster];for(const x of ev.battles)for(const n of [x.a,x.b])if(n&&!out.includes(n))out.push(n);return out}
 function rosterHTML(){const st=standing(),ns=rosterNames(),n=ns.length;
-  const [cols,rows]=bestGrid(n);
+  const cols=n<=4?Math.max(n,1):n<=8?4:n<=12?6:n<=18?6:n<=24?8:n<=40?10:12,rows=Math.max(1,Math.ceil(n/cols));
   return `<div class="ros" style="--c:${cols};--r:${rows}"><div class="ros-h" data-blk="rhead">${G('rhead')}<img class="lg" src="logo.png" alt=""><span class="ros-t">${esc(BR.tx&&BR.tx.roster?BR.tx.roster:'Competidores')}</span><span class="ros-n">${n}</span></div>
   <div class="ros-g" data-blk="rgrid">${G('rgrid')}${ns.map(x=>{const s=st[x]||{w:0,l:0},u=cpic(x);return `<div class="ros-i${s.l?' out':''}"><div class="ros-p">${u?`<img class="cut" src="${esc(u)}" alt="">`:silH('ros-s')}</div><div class="ros-nm">${esc(x)}</div>${s.l?'<span class="ros-tag">Eliminado</span>':''}</div>`}).join('')||'<p class="ros-e">Todavía no hay competidores</p>'}</div></div>`}
 const jpic=n=>{const p=photos['j-'+n];return p&&okImg(p.a)?p.a:''};
