@@ -352,8 +352,8 @@ input,select,textarea{border:2.5px solid var(--hard);border-radius:6px}
 #wipe{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
 #wipe .wp{position:absolute;top:-10%;bottom:-10%;left:-25%;width:150%;transform:translateX(-130%) skewX(-14deg);background:linear-gradient(90deg,var(--red) 0 30%,var(--blue) 70% 100%);box-shadow:0 0 0 1.2vw var(--acc),0 0 0 2vw #111}
 #wipe .wl{position:absolute;left:50%;top:50%;height:30vh;width:auto;opacity:0;transform:translate(-50%,-50%);filter:drop-shadow(0 6px 18px rgba(0,0,0,.35))}
-.srcs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-@media (max-width:640px){.srcs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.srcs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+@media (max-width:900px){.srcs{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:520px){.srcs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .srcs button{min-height:58px;font-family:Anton,sans-serif;font-weight:400;font-size:20px;letter-spacing:.03em;text-transform:uppercase}
 #v-admin button.sel{background:var(--acc)!important;color:#111!important;border-color:#111!important;outline:3px solid #111;outline-offset:-3px;position:relative}
 #v-admin button.sel::after{content:'';position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#ff2a2a;box-shadow:0 0 0 3px rgba(255,42,42,.3);animation:monp 1.6s infinite}
@@ -369,6 +369,7 @@ input,select,textarea{border:2.5px solid var(--hard);border-radius:6px}
 #mon-open{position:fixed;right:16px;bottom:16px;z-index:60;min-height:40px;padding:6px 14px;background:#111;color:#fff;border:0;border-radius:6px;box-shadow:4px 4px 0 var(--acc);font-weight:800}
 body.hasmon #v-admin{padding-bottom:230px}body.monbig #v-admin{padding-bottom:340px}
 .mshow.clear{background:transparent}
+.sc-idle.rdy{position:absolute;inset:0}
 html.bgduo .mshow.soft{background:transparent}
 html.bgduo .mtext div{color:#fff;text-shadow:.05em .05em 0 #111,0 0 .3em rgba(0,0,0,.25)}
 .ros{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr;gap:2.4vh;padding:3vh 3.5vw 5vh}
@@ -406,7 +407,7 @@ const MINI=new URLSearchParams(location.search).has('mini');if(MINI)document.doc
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let judgeName=store.get('bk-judge')||'';
 
-function normShow(s){if(!s||typeof s!=='object'||!['media','text','black','roster','judge','judges'].includes(s.kind))return null;
+function normShow(s){if(!s||typeof s!=='object'||!['media','text','black','roster','judge','judges','ready'].includes(s.kind))return null;
   return {kind:s.kind,id:String(s.id||'').slice(0,160),page:Math.max(1,parseInt(s.page)||1),tok:+s.tok||0,play:s.play!==false,mute:!!s.mute,loop:!!s.loop,text:String(s.text||'').slice(0,400),tsize:[1,2,3].includes(+s.tsize)?+s.tsize:2,n:Math.min(9,Math.max(1,parseInt(s.n)||1))}}
 function norm(d){
   d=d&&typeof d==='object'?d:{};
@@ -681,10 +682,11 @@ const mThumb=m=>m.kind==='image'?`<img src="${mURL(m.id)}" alt="">`:m.kind==='vi
 function showMedia(id){const m=media.find(x=>x.id===id);if(!m)return;if(ev.show&&ev.show.kind==='media'&&ev.show.id===id)return;saveEv({show:{kind:'media',id,page:1,tok:Date.now(),play:true,mute:false,loop:m.kind==='audio'},bk:false,qr:false})}
 function setShow(p){if(!ev.show)return;saveEv({show:{...ev.show,...p}})}
 function curSrc(){const s=ev.show;if(s)return s.kind==='media'?'media':s.kind;if(ev.qr)return 'qr';if(ev.bk||!curB())return 'bk';return 'battle'}
-const SRC_TXT={judge:'la presentación de un juez',judges:'todos los jueces',battle:'la batalla',bk:'las llaves',roster:'la lista de competidores',qr:'los QR para conectar jueces',black:'pantalla en negro',text:'el mensaje del animador',media:'un archivo'};
+const SRC_TXT={ready:'Prepárense',judge:'la presentación de un juez',judges:'todos los jueces',battle:'la batalla',bk:'las llaves',roster:'la lista de competidores',qr:'los QR para conectar jueces',black:'pantalla en negro',text:'el mensaje del animador',media:'un archivo'};
 function setSrc(k){if(k===curSrc())return;
   if(k==='battle'){if(!curB()){toast('Primero elige una batalla en “Próximas batallas”');return}saveEv({show:null,bk:false,qr:false})}
   if(k==='bk')saveEv({show:null,bk:true,qr:false});
+  if(k==='ready')saveEv({show:{kind:'ready'},bk:false,qr:false});
   if(k==='roster')saveEv({show:{kind:'roster'},bk:false,qr:false});
   if(k==='qr')saveEv({show:null,bk:false,qr:true});
   if(k==='black')saveEv({show:{kind:'black'},bk:false,qr:false})}
@@ -741,8 +743,8 @@ function renderJP(){const box=$('#jp-list');if(!box)return;
   updSrc()}
 function toggleRoster(){saveEv(ev.show&&ev.show.kind==='roster'?{show:null}:{show:{kind:'roster'},bk:false,qr:false})}
 function renderShow(){const sc=$('#v-screen'),s=ev.show,m=s.kind==='media'?media.find(x=>x.id===s.id):null;
-  const key=JSON.stringify([s.kind,s.id,s.page,s.text,s.tsize,s.tok,m&&m.kind,scrEdit,!!adminPin,s.kind==='roster'?[rosterNames(),photoV,ev.battles.map(x=>x.winner),BR.tx&&BR.tx.roster]:s.kind==='judge'||s.kind==='judges'?[s.n,ev.judges,ev.jn,ev.jd,photoV]:0]);
-  const canEd=s.kind==='text'||s.kind==='roster'||s.kind==='judge'||s.kind==='judges'||(m&&m.kind==='audio');
+  const key=JSON.stringify([s.kind,s.id,s.page,s.text,s.tsize,s.tok,m&&m.kind,scrEdit,!!adminPin,s.kind==='roster'?[rosterNames(),photoV,ev.battles.map(x=>x.winner),BR.tx&&BR.tx.roster]:s.kind==='judge'||s.kind==='judges'?[s.n,ev.judges,ev.jn,ev.jd,photoV]:s.kind==='ready'?[BR.tx&&BR.tx.ready]:0]);
+  const canEd=s.kind==='ready'||s.kind==='text'||s.kind==='roster'||s.kind==='judge'||s.kind==='judges'||(m&&m.kind==='audio');
   const ctl=`<button class="fs" id="fsb">Pantalla completa</button><a class="back" href="#">Menú</a>${adminPin&&canEd&&!MINI?`<button class="fs ed" id="scedit">${scrEdit?'Terminar edición':'Editar pantalla'}</button>`:''}`
     +(scrEdit&&canEd?`<div class="edbar"><b>Modo edición</b><span>✥ mover · A− A+ tamaño</span><button id="screset">Restablecer todo</button><button id="scdone">Listo</button></div>`:'');
   if(sc.dataset.showKey!==key){sc.dataset.showKey=key;lastScreenSig='';
@@ -751,6 +753,7 @@ function renderShow(){const sc=$('#v-screen'),s=ev.show,m=s.kind==='media'?media
     else if(s.kind==='roster')inner=rosterHTML();
     else if(s.kind==='judge')inner=judgeHTML(s.n);
     else if(s.kind==='judges')inner=judgesHTML();
+    else if(s.kind==='ready')inner=`<div class="sc-idle rdy"><div><span class="lgw" data-blk="idlelogo" style="display:block">${G('idlelogo')}<img class="bl" src="logo.png" alt=""></span><h1 data-blk="ready" style="font-size:clamp(28px,5vw,80px)">${G('ready')}${X('ready','Prepárense')}</h1></div></div>`;
     else if(s.kind==='text')inner=`<div class="mtext s${s.tsize}"><span class="mlg" data-blk="mlogo">${G('mlogo')}<img class="lg" src="logo.png" alt=""></span><div class="mtx" data-blk="mtext">${G('mtext')}<span>${esc(s.text)}</span></div></div>`;
     else if(!m)inner='';
     else if(m.kind==='image')inner=`<img class="mfull" src="${mURL(m.id)}" alt="">`;
@@ -758,7 +761,7 @@ function renderShow(){const sc=$('#v-screen'),s=ev.show,m=s.kind==='media'?media
     else if(m.kind==='audio')inner=`<div class="mtext s2"><span class="mlg" data-blk="mlogo">${G('mlogo')}<img class="lg" src="logo.png" alt=""></span><div class="mtx" data-blk="mtext">${G('mtext')}<span>♪ ${esc(m.name.replace(/\.[^.]+$/,''))}</span></div></div><audio id="mvid" src="${mURL(m.id)}"></audio>`;
     else if(m.kind==='pdf')inner=`<iframe class="mfull" src="${mURL(m.id)}#page=${s.page}&toolbar=0&navpanes=0&scrollbar=0&view=Fit" title="Diapositivas"></iframe>`;
     if(!canEd&&scrEdit)scrEdit=false;
-    sc.innerHTML=`<div class="mshow${s.kind==='roster'||s.kind==='judge'||s.kind==='judges'?' clear':s.kind==='text'||(m&&m.kind==='audio')?' soft':''}">${inner}</div>${ctl}`;
+    sc.innerHTML=`<div class="mshow${s.kind==='ready'||s.kind==='roster'||s.kind==='judge'||s.kind==='judges'?' clear':s.kind==='text'||(m&&m.kind==='audio')?' soft':''}">${inner}</div>${ctl}`;
     applyPos();
   }
   const v=$('#mvid');if(v){v.muted=s.mute||MINI;v.loop=s.loop;
@@ -778,7 +781,7 @@ function renderAdmin(){
     <nav class="tabs" role="tablist"><button type="button" data-tab="control">Transmisión</button><button type="button" data-tab="llaves">Inscripción y llaves</button><button type="button" data-tab="jpres">Presentar jueces</button><button type="button" data-tab="ajustes">Jueces y ajustes</button></nav>
     <section data-t="control">
     <div class="card srcc" style="margin-top:14px"><h2>¿Qué se ve en la pantalla?</h2>
-      <div class="srcs"><button type="button" data-src="battle">Batalla</button><button type="button" data-src="bk">Llaves</button><button type="button" data-src="roster">Competidores</button><button type="button" data-src="qr">QR jueces</button><button type="button" data-src="black">Negro</button></div>
+      <div class="srcs"><button type="button" data-src="ready">Prepárense</button><button type="button" data-src="battle">Batalla</button><button type="button" data-src="bk">Llaves</button><button type="button" data-src="roster">Competidores</button><button type="button" data-src="qr">QR jueces</button><button type="button" data-src="black">Negro</button></div>
       <p class="small muted" id="src-note" style="margin:8px 0 0"></p></div>
     <div class="grid2">
     <div style="display:grid;gap:18px;align-content:start"><div id="a-dyn"></div>
