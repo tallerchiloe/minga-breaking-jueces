@@ -302,6 +302,15 @@ input,select,textarea{border:2.5px solid var(--hard);border-radius:6px}
 .mmb{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.mmb button{min-height:36px;padding:4px 10px;font-size:12px}
 .mmnow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
 .szc{display:none}
+/* batalla: foto grande que llena la tarjeta + nombre abajo */
+#v-screen .sc-mid{min-height:0;padding:.5vh 0 1vh}
+#v-screen .side{display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:stretch;padding:0;min-height:0;overflow:hidden;border:clamp(4px,.8vh,9px) solid var(--red);border-radius:10px;box-shadow:.7vh .7vh 0 #111;background:#fff}
+#v-screen .side.b{border-color:var(--blue)}
+#v-screen .sd-p{min-height:0;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(170deg,color-mix(in srgb,var(--red),#fff 15%),var(--red))}
+#v-screen .side.b .sd-p{background:linear-gradient(170deg,color-mix(in srgb,var(--blue),#fff 15%),var(--blue))}
+#v-screen .sd-p img{width:100%;height:100%;object-fit:cover;object-position:center 25%;display:block}
+#v-screen .sd-p .sd-s{height:86%;aspect-ratio:1;color:rgba(255,255,255,.95)}
+#v-screen .side .nm{background:#fff;color:#111;text-shadow:none;font-size:clamp(26px,8vh,100px);line-height:1.02;padding:.06em .25em .1em;text-align:center;overflow-wrap:break-word;word-break:normal}
 .jpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px;margin-top:18px}
 .jpi{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:start}
 .jpu{width:110px;height:140px;padding:0;border:3px solid #111;border-radius:8px;overflow:hidden;background:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;line-height:1.2}
@@ -562,9 +571,9 @@ function renderScreen(){
   const wn=t.w==='a'?b.a:t.w==='b'?b.b:'';
   $('#v-screen').innerHTML=top(b.round)+`
   <div class="sc-mid">
-    <div class="side r ${rev&&t.w==='b'?'lose':''}" data-blk="sideA">${G('sideA')}<div>${phH(b.id,'a',b.a,'ph')}<div class="nm">${esc(b.a)}</div></div></div>
+    <div class="side r ${rev&&t.w==='b'?'lose':''}" data-blk="sideA">${G('sideA')}<div class="sd-p">${pic(b.id,'a')?`<img src="${esc(pic(b.id,'a'))}" alt="">`:silH('sd-s')}</div><div class="nm">${esc(b.a)}</div></div>
     <div class="vsx" data-blk="vs">${G('vs')}${X('vs','VS')}</div>
-    <div class="side b ${rev&&t.w==='a'?'lose':''}" data-blk="sideB">${G('sideB')}<div>${phH(b.id,'b',b.b,'ph')}<div class="nm">${esc(b.b)}</div></div></div>
+    <div class="side b ${rev&&t.w==='a'?'lose':''}" data-blk="sideB">${G('sideB')}<div class="sd-p">${pic(b.id,'b')?`<img src="${esc(pic(b.id,'b'))}" alt="">`:silH('sd-s')}</div><div class="nm">${esc(b.b)}</div></div>
     ${rev?`<div class="win" data-blk="win">${G('win')}<div style="--d:.15s">${wn?X('wins','Gana')+' '+esc(wn):X('tie','Empate · Extensión')}</div></div>`:''}
   </div>
   <div class="sc-bot">${st}<div class="lights" data-blk="lights">${G('lights')}${cards}</div></div>${ctl}`;
